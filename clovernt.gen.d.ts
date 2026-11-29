@@ -3,7 +3,6 @@
 /**
  * CloverNT plugin runtime API.
  */
-
 export enum LogLevel {
     Debug = 0,
     Info = 1,
@@ -17,12 +16,12 @@ export enum Encryption {
     ZeroKey = 2,
 }
 export enum EventPriority {
+    Monitor = -128,
     Lowest = 0,
     Low = 1,
     Normal = 2,
     High = 3,
     Highest = 4,
-    Monitor = 5,
 }
 /**
  * A scoped logger.
@@ -57,7 +56,7 @@ export class PluginManager {
     unloadWithResult(name: string): PluginActionResult;
     reloadWithResult(name: string): PluginActionResult;
     rescanWithResult(): PluginActionResult;
-    registerLoader(id: string, config: object): boolean;
+    registerLoader(id: string, config: CloverPluginLoaderConfig): boolean;
     unregisterLoader(id: string): boolean;
 }
 /**
@@ -69,6 +68,84 @@ export class Events {
     monitor(name: string, callback: (...args: any[]) => unknown): number;
     off(id: number): boolean;
     emit(name: string, ...args: unknown[]): boolean;
+}
+/**
+ * Options for exposing a value or service on CloverNT Bridge.
+ */
+export interface BridgeExposeOptions {
+    visibility?: "private" | "public";
+    overwrite?: boolean;
+}
+/**
+ * Options for registering an RPC endpoint on CloverNT Bridge.
+ */
+export interface BridgeHandleOptions {
+    visibility?: "private" | "public";
+    exposure?: "main" | "renderer";
+    execution?: "inline" | "jsThread" | "workerPool";
+    overwrite?: boolean;
+    wire?: boolean;
+}
+/**
+ * Options for creating a bounded MPSC stream on CloverNT Bridge.
+ */
+export interface BridgeStreamOptions {
+    visibility?: "private" | "public";
+    exposure?: "main" | "renderer";
+    capacity?: number;
+    maxBatchSize?: number;
+    overflow?: "dropOldest" | "dropNewest" | "coalesceLatest" | "block";
+    overwrite?: boolean;
+}
+/**
+ * Options for opening or creating named shared memory on CloverNT Bridge.
+ */
+export interface BridgeSharedMemoryOptions {
+    visibility?: "private" | "public";
+    create?: boolean;
+}
+/**
+ * Cross-plugin Bridge handle scoped to a target plugin's public namespace.
+ */
+export class BridgePeer {
+    has(name: string): boolean;
+    get(name: string): unknown;
+    call(name: string, ...args: unknown[]): Promise<any>;
+    callSync(name: string, ...args: unknown[]): unknown;
+    callWire(name: string, frame: ArrayBuffer | SharedArrayBuffer | ArrayBufferView): Promise<Uint8Array>;
+    callWireSync(name: string, frame: ArrayBuffer | SharedArrayBuffer | ArrayBufferView): Uint8Array;
+    pushStream(name: string, item: unknown): void;
+    subscribe(name: string, onBatch: (arg0: any[]) => void): number;
+    unsubscribe(id: number): boolean;
+    /**
+     * @param byteLength - (default 0)
+     */
+    sharedMemory(name: string, byteLength: number, options?: BridgeSharedMemoryOptions): SharedArrayBuffer;
+}
+/**
+ * High-performance C++ <-> JS data transport, RPC, bounded MPSC streams, and SharedArrayBuffer bridge.
+ */
+export class Bridge {
+    expose(name: string, value: unknown, options?: BridgeExposeOptions): void;
+    unexpose(name: string): boolean;
+    has(name: string): boolean;
+    get(name: string): unknown;
+    handle(name: string, callback: (...args: any[]) => unknown, options?: BridgeHandleOptions): number;
+    unhandle(idOrName: number | string): boolean;
+    call(name: string, ...args: unknown[]): Promise<any>;
+    callSync(name: string, ...args: unknown[]): unknown;
+    callWire(name: string, frame: ArrayBuffer | SharedArrayBuffer | ArrayBufferView): Promise<Uint8Array>;
+    callWireSync(name: string, frame: ArrayBuffer | SharedArrayBuffer | ArrayBufferView): Uint8Array;
+    createStream(name: string, options?: BridgeStreamOptions): void;
+    pushStream(name: string, item: unknown): void;
+    closeStream(name: string): boolean;
+    subscribe(name: string, onBatch: (arg0: any[]) => void): number;
+    unsubscribe(id: number): boolean;
+    /**
+     * @param byteLength - (default 0)
+     */
+    sharedMemory(name: string, byteLength: number, options?: BridgeSharedMemoryOptions): SharedArrayBuffer;
+    peer(pluginName: string): BridgePeer | null;
 }
 /**
  * QQNT's network packet access.
@@ -139,6 +216,41 @@ export interface GuardSetResult {
     readonly lockedMask: number | null;
 }
 /**
+ * Describes one unit inside a `type="mixed"` plugin.
+ */
+export interface CloverPluginUnitDescriptor {
+    readonly pluginName: string;
+    readonly unitId: string;
+    readonly ownerKey: string;
+    readonly type: string;
+    readonly directory: string;
+    readonly entry?: string;
+    readonly preloadEntry?: string;
+    readonly rendererEntry?: string;
+    readonly platform?: string;
+    readonly extraInfo: Record<string, string>;
+}
+/**
+ * Result returned by a plugin loader lifecycle callback.
+ */
+export interface CloverPluginLifecycleResult {
+    ok: boolean;
+    error?: string;
+}
+/**
+ * Config accepted by `PluginManager.registerLoader`. The optional *Unit
+ * callbacks enable a loader to manage units of a `type="mixed"` plugin.
+ */
+export interface CloverPluginLoaderConfig {
+    id: string;
+    load: (arg0: string) => CloverPluginLifecycleResult;
+    unload: (arg0: string) => CloverPluginLifecycleResult;
+    reload: (arg0: string) => CloverPluginLifecycleResult;
+    loadUnit?: (arg0: CloverPluginUnitDescriptor) => CloverPluginLifecycleResult;
+    unloadUnit?: (arg0: CloverPluginUnitDescriptor) => CloverPluginLifecycleResult;
+    reloadUnit?: (arg0: CloverPluginUnitDescriptor) => CloverPluginLifecycleResult;
+}
+/**
  * A decoded SSO packet.
  */
 export interface Packet {
@@ -181,11 +293,11 @@ export interface DllLoadInfo {
  * Built-in event topic specifications.
  */
 export interface CloverBuiltinEventSpecs {
-    "clovernt:dll-load": { args: [info: DllLoadInfo]; cancellable: false; mutable: false };
+    "clovernt:dll-load": { args: [dllLoadInfo: DllLoadInfo]; cancellable: false; mutable: false };
     "clovernt:packet-send": { args: [packet: Packet]; cancellable: true; mutable: true };
     "clovernt:packet-recv": { args: [packet: Packet]; cancellable: true; mutable: true };
-    "clovernt:o3-send": { args: [packet: O3Packet]; cancellable: true; mutable: true };
-    "clovernt:o3-recv": { args: [packet: O3Packet]; cancellable: true; mutable: true };
+    "clovernt:o3-send": { args: [o3Packet: O3Packet]; cancellable: true; mutable: true };
+    "clovernt:o3-recv": { args: [o3Packet: O3Packet]; cancellable: true; mutable: true };
     "clovernt:credential": { args: [credential: Credential]; cancellable: false; mutable: false };
 }
 export type CloverBuiltinEventName = keyof CloverBuiltinEventSpecs;

@@ -1,19 +1,13 @@
 import type { HeadersReceivedResponse, OnHeadersReceivedListenerDetails, Session } from "electron";
-import type { PacketApi, PluginListing, PluginScan } from "../clovernt.gen";
+import type { Bridge, PacketApi, PluginListing, PluginScan } from "../clovernt.gen";
 import type { CloverLogger } from "../shared/log";
+import type { CloverPluginLifecycleResult, CloverPluginLoader, CloverPluginUnitDescriptor } from "../shared/public";
 import type { CloverEvents } from "./events";
 export type LoadedPlugin = PluginListing;
 export type DiscoveredPlugin = PluginScan;
-export interface LifecycleResult {
-    ok: boolean;
-    error?: string;
-}
-export interface LoaderConfig {
-    id: string;
-    load(name: string): LifecycleResult;
-    unload(name: string): LifecycleResult;
-    reload(name: string): LifecycleResult;
-}
+export type PluginUnitDescriptor = CloverPluginUnitDescriptor;
+export type LifecycleResult = CloverPluginLifecycleResult;
+export type LoaderConfig = CloverPluginLoader;
 export interface CloverContext {
     readonly name: string;
     readonly version: string;
@@ -24,6 +18,7 @@ export interface CloverContext {
     readonly plugins: LoadedPlugin[];
     readonly logger: CloverLogger;
     readonly events: CloverEvents;
+    readonly bridge: Bridge;
     readonly packet: PacketApi;
     readonly electron: typeof import("electron");
     readonly app: {
