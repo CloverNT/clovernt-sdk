@@ -1,6 +1,6 @@
 {
   "name": "@clovernt/sdk",
-  "version": "0.0.0-dev.g2a14ca8",
+  "version": "0.0.0-dev.g29741e0",
   "description": "Type definitions and runtime proxy for CloverNT JavaScript plugins (generated from CloverCore).",
   "license": "SEE LICENSE IN LICENSE",
   "main": "index.js",
@@ -28,7 +28,7 @@
     }
   },
   "cloverCore": {
-    "version": "0.0.0-2a14ca8",
-    "commit": "2a14ca867562c5fe3ece0a5878acb8b45725d49a"
+    "version": "0.0.0-29741e0",
+    "commit": "29741e030f4bc42308843ec169cad5eba47d8817"
   }
 }
