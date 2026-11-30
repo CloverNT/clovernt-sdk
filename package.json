@@ -1,14 +1,26 @@
 {
   "name": "@clovernt/sdk",
-  "version": "0.0.0-dev.g29741e0",
+  "version": "0.0.0-dev.g4586db7",
   "description": "Type definitions and runtime proxy for CloverNT JavaScript plugins (generated from CloverCore).",
   "license": "SEE LICENSE IN LICENSE",
-  "main": "index.js",
-  "types": "index.d.ts",
+  "type": "module",
+  "main": "./sdk/index.js",
+  "module": "./sdk/index.js",
+  "types": "./sdk/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./sdk/index.d.ts",
+      "import": "./sdk/index.js",
+      "default": "./sdk/index.js"
+    }
+  },
+  "sideEffects": false,
   "files": [
-    "index.js",
-    "**/*.d.ts",
-    "LICENSE"
+    "sdk",
+    "shared",
+    "clovernt.gen.d.ts",
+    "LICENSE",
+    "README.md"
   ],
   "repository": {
     "type": "git",
@@ -28,7 +40,7 @@
     }
   },
   "cloverCore": {
-    "version": "0.0.0-29741e0",
-    "commit": "29741e030f4bc42308843ec169cad5eba47d8817"
+    "version": "0.0.0-4586db7",
+    "commit": "4586db77ab418e8c676854c9714c58cef0a28bc2"
   }
 }

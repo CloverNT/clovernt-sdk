@@ -87,9 +87,9 @@ export declare class WireReader {
 export interface WireSchema<T> {
     readonly signature: string;
     readonly hash: bigint;
-    readonly optionalInner?: WireSchema<unknown>;
-    encodeBody(writer: WireWriter, value: T): void;
-    decodeBody(reader: WireReader): T;
+    readonly optionalInner?: WireSchema<any>;
+    encodeBody: (writer: WireWriter, value: T) => void;
+    decodeBody: (reader: WireReader) => T;
 }
 export type InferWire<S> = S extends WireSchema<infer T> ? T : never;
 type OptionalFieldKeys<Shape extends Record<string, WireSchema<any>>> = {
