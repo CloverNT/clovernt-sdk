@@ -14,11 +14,16 @@ import {
   WireWriter
 } from "../shared/wire.js";
 import { EventPriority } from "./events.js";
+import { ChatType, MessageBuilder, Peers, seg } from "./msg.js";
+import { nt } from "./nt.js";
 import { definePlugin } from "./plugin.js";
 import { clovernt, cloverntRenderer } from "./runtime.js";
 import { openCloverSettings, registerSettingsPage, unregisterSettingsPage } from "./settings.js";
 export {
+  ChatType,
   EventPriority,
+  MessageBuilder,
+  Peers,
   Wire,
   WireError,
   WireErrorCode,
@@ -35,7 +40,9 @@ export {
   encodeWireError,
   encodeWireVoid,
   fnv1a64,
+  nt,
   openCloverSettings,
   registerSettingsPage,
+  seg,
   unregisterSettingsPage
 };

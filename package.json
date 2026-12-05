@@ -1,6 +1,6 @@
 {
   "name": "@clovernt/sdk",
-  "version": "0.0.0-dev.g4586db7",
+  "version": "0.0.0-dev.gf96458d",
   "description": "Type definitions and runtime proxy for CloverNT JavaScript plugins (generated from CloverCore).",
   "license": "SEE LICENSE IN LICENSE",
   "type": "module",
@@ -12,6 +12,36 @@
       "types": "./sdk/index.d.ts",
       "import": "./sdk/index.js",
       "default": "./sdk/index.js"
+    },
+    "./nt": {
+      "types": "./sdk/nt.d.ts",
+      "import": "./sdk/nt.js",
+      "default": "./sdk/nt.js"
+    },
+    "./msg": {
+      "types": "./sdk/msg.d.ts",
+      "import": "./sdk/msg.js",
+      "default": "./sdk/msg.js"
+    },
+    "./events": {
+      "types": "./sdk/events.d.ts",
+      "import": "./sdk/events.js",
+      "default": "./sdk/events.js"
+    },
+    "./plugin": {
+      "types": "./sdk/plugin.d.ts",
+      "import": "./sdk/plugin.js",
+      "default": "./sdk/plugin.js"
+    },
+    "./runtime": {
+      "types": "./sdk/runtime.d.ts",
+      "import": "./sdk/runtime.js",
+      "default": "./sdk/runtime.js"
+    },
+    "./settings": {
+      "types": "./sdk/settings.d.ts",
+      "import": "./sdk/settings.js",
+      "default": "./sdk/settings.js"
     }
   },
   "sideEffects": false,
@@ -40,7 +70,7 @@
     }
   },
   "cloverCore": {
-    "version": "0.0.0-4586db7",
-    "commit": "4586db77ab418e8c676854c9714c58cef0a28bc2"
+    "version": "0.0.0-f96458d",
+    "commit": "f96458d8aaca4b9e00e44efef88b2f9e38e36952"
   }
 }

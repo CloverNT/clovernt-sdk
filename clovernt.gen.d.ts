@@ -15,6 +15,11 @@ export enum Encryption {
     D2Key = 1,
     ZeroKey = 2,
 }
+export enum ChatType {
+    Private = 1,
+    Group = 2,
+    Temp = 100,
+}
 export enum EventPriority {
     Monitor = -128,
     Lowest = 0,
@@ -22,6 +27,24 @@ export enum EventPriority {
     Normal = 2,
     High = 3,
     Highest = 4,
+}
+/**
+ * Runtime environment metadata shared across desktop and headless hosts.
+ */
+export interface HostEnvironment {
+    readonly mode: string;
+    readonly hasUI: boolean;
+    readonly platform: string;
+    readonly arch: string;
+    readonly qqVersion: string;
+    readonly buildId: string;
+    readonly coreDir: string;
+    readonly pluginsDir: string;
+    readonly dataDir: string;
+    readonly logsDir: string;
+    readonly appDir: string;
+    readonly nodeVersion: string;
+    readonly uvVersion: string;
 }
 /**
  * A scoped logger.
@@ -167,6 +190,33 @@ export class PacketApi {
     receiveSeq(seq: number, timeoutMs: number): Packet | undefined;
 }
 /**
+ * Persistent atomic JSON key-value storage scoped to a plugin.
+ */
+export class PluginStorage {
+    readonly path: string;
+    has(key: string): boolean;
+    keys(): string[];
+    get(key: string, fallback?: unknown): unknown;
+    set(key: string, value: unknown): void;
+    delete(key: string): boolean;
+    remove(key: string): boolean;
+    clear(): void;
+    reload(): void;
+    flush(): void;
+}
+/**
+ * Persistent JSON configuration store scoped to a plugin.
+ */
+export class PluginConfig {
+    readonly path: string;
+    all(): unknown;
+    get(key: string, fallback?: unknown): unknown;
+    set(key: string, value: unknown): void;
+    patch(partial: unknown): void;
+    reload(): void;
+    save(): void;
+}
+/**
  * Scoped delivery metadata and cancellation handle passed as the trailing argument to event listeners.
  */
 export class EventControl {
@@ -238,8 +288,7 @@ export interface CloverPluginLifecycleResult {
     error?: string;
 }
 /**
- * Config accepted by `PluginManager.registerLoader`. The optional *Unit
- * callbacks enable a loader to manage units of a `type="mixed"` plugin.
+ * Config accepted by `PluginManager.registerLoader`.
  */
 export interface CloverPluginLoaderConfig {
     id: string;
@@ -288,6 +337,1351 @@ export interface DllLoadInfo {
     readonly baseAddress: number | bigint;
     readonly imageSize: number | bigint;
 }
+/**
+ * QQNT conversation peer identifier.
+ */
+export interface Peer {
+    chatType: number;
+    peerUid: string;
+    guildId: string | undefined;
+}
+/**
+ * Authenticated QQNT account profile.
+ */
+export interface AccountInfo {
+    readonly uin: bigint;
+    readonly uid: string;
+    readonly nickname: string;
+    readonly avatarUrl: string;
+    readonly online: boolean;
+}
+/**
+ * Login QR code payload.
+ */
+export interface QrCodeInfo {
+    readonly pngBase64: string;
+    readonly qrcodeUrl: string;
+    readonly expireSeconds: number;
+    readonly pngPath: string;
+    readonly terminalText: string;
+}
+/**
+ * Current login and session status.
+ */
+export interface LoginStateInfo {
+    readonly loggedIn: boolean;
+    readonly online: boolean;
+    readonly status: number;
+    readonly uin: bigint;
+    readonly uid: string;
+    readonly nickname: string;
+    readonly phase: string;
+}
+/**
+ * Locally cached quick-login account.
+ */
+export interface QuickLoginAccount {
+    readonly uin: bigint;
+    readonly uid: string;
+    readonly nickname: string;
+    readonly avatarPath: string;
+    readonly autoLogin: boolean;
+}
+/**
+ * Web SSO clientKey credential.
+ */
+export interface ClientKeyInfo {
+    readonly clientKey: string;
+    readonly expireTime: bigint;
+}
+/**
+ * Web cookies, skey, pskey, and CSRF bkn.
+ */
+export interface WebCredentials {
+    readonly uin: string;
+    readonly domain: string;
+    readonly skey: string;
+    readonly pskey: string;
+    readonly bkn: bigint;
+    readonly cookies: string;
+}
+/**
+ * Outbound message receipt.
+ */
+export interface SendMessageResult {
+    readonly messageId: number;
+    readonly msgId: string;
+    readonly msgSeq: bigint;
+    readonly timestamp: bigint;
+    readonly chatType: number;
+    readonly peerUid: string;
+    readonly forwardResId: string;
+}
+/**
+ * Quoted reply reference.
+ */
+export interface QuotedMessage {
+    readonly messageId: number;
+    readonly msgId: string;
+    readonly msgSeq: bigint;
+    readonly senderUin: bigint;
+    readonly senderUid: string;
+    readonly senderName: string;
+    readonly timestamp: bigint;
+    readonly rawText: string;
+}
+/**
+ * User reaction entry on a message.
+ */
+export interface EmojiLikeUserInfo {
+    readonly uid: string;
+    readonly uin: bigint;
+    readonly nickName: string;
+    readonly emojiId: string;
+    readonly emojiType: number;
+}
+/**
+ * Checked URL safety and preview metadata.
+ */
+export interface UrlPreviewInfo {
+    readonly url: string;
+    readonly title: string;
+    readonly summary: string;
+    readonly imageUrl: string;
+    readonly siteName: string;
+}
+/**
+ * Structured QQNT message segment.
+ */
+export interface MessageSegment {
+    type: string;
+    text?: string;
+    uin?: bigint;
+    uid?: string;
+    name?: string;
+    id?: string;
+    file?: string;
+    url?: string;
+    md5?: string;
+    summary?: string;
+    size?: bigint;
+    width?: number;
+    height?: number;
+    duration?: number;
+    subType?: number;
+    extra?: Record<string, string>;
+}
+/**
+ * Synthetic or referenced forward message node.
+ */
+export interface ForwardNode {
+    senderUin: number | undefined;
+    senderUid: string | undefined;
+    senderName: string | undefined;
+    timestamp: number | undefined;
+    messageId: number | undefined;
+    msgId: string | undefined;
+    segments: MessageSegment[];
+}
+/**
+ * Unpacked message inside a merged forward chain.
+ */
+export interface ForwardMessageItem {
+    readonly msgId: string;
+    readonly msgSeq: bigint;
+    readonly timestamp: bigint;
+    readonly senderUin: bigint;
+    readonly senderUid: string;
+    readonly senderName: string;
+    readonly rawText: string;
+    readonly segments: MessageSegment[];
+}
+/**
+ * Hydrated QQNT message record.
+ */
+export interface MessageRecord {
+    readonly messageId: number;
+    readonly msgId: string;
+    readonly msgSeq: bigint;
+    readonly msgRandom: bigint;
+    readonly timestamp: bigint;
+    readonly chatType: number;
+    readonly subType: string;
+    readonly peerUid: string;
+    readonly peerUin: bigint;
+    readonly groupId: bigint;
+    readonly groupName: string;
+    readonly senderUin: bigint;
+    readonly senderUid: string;
+    readonly senderName: string;
+    readonly senderCard: string;
+    readonly senderRole: string;
+    readonly senderTitle: string;
+    readonly senderSex: number;
+    readonly senderAge: number;
+    readonly senderLevel: number;
+    readonly senderArea: string;
+    readonly rawText: string;
+    readonly segments: MessageSegment[];
+    readonly quote?: QuotedMessage;
+}
+/**
+ * QQ group summary and metadata.
+ */
+export interface GroupInfo {
+    readonly groupId: bigint;
+    readonly groupCode: string;
+    readonly groupName: string;
+    readonly memberCount: number;
+    readonly maxMemberCount: number;
+    readonly groupLevel: number;
+    readonly ownerUin: bigint;
+    readonly ownerUid: string;
+    readonly isAdmin: boolean;
+    readonly isOwner: boolean;
+    readonly wholeMuted: boolean;
+    readonly remark: string;
+    readonly avatarUrl: string;
+    readonly createTime: bigint;
+    readonly description: string;
+}
+/**
+ * QQ group member profile.
+ */
+export interface GroupMemberInfo {
+    readonly groupId: bigint;
+    readonly uin: bigint;
+    readonly uid: string;
+    readonly nickname: string;
+    readonly card: string;
+    readonly role: string;
+    readonly specialTitle: string;
+    readonly specialTitleExpireTime: bigint;
+    readonly joinTime: bigint;
+    readonly lastSpeakTime: bigint;
+    readonly shutUpTimestamp: bigint;
+    readonly level: number;
+    readonly sex: number;
+    readonly age: number;
+    readonly area: string;
+    readonly unfriendly: boolean;
+    readonly cardChangeable: boolean;
+    readonly avatarUrl: string;
+}
+/**
+ * Remaining @all quota in a group.
+ */
+export interface GroupAtAllRemainInfo {
+    readonly canAtAll: boolean;
+    readonly remainAtAllCountForGroup: number;
+    readonly remainAtAllCountForUin: number;
+}
+/**
+ * Group honor entry.
+ */
+export interface GroupHonorMember {
+    readonly uin: bigint;
+    readonly nickname: string;
+    readonly avatarUrl: string;
+    readonly description: string;
+    readonly dayCount: number;
+}
+/**
+ * Group honor leaderboard.
+ */
+export interface GroupHonorInfo {
+    readonly groupId: bigint;
+    readonly currentTalkative?: GroupHonorMember;
+    readonly talkativeList: GroupHonorMember[];
+    readonly performerList: GroupHonorMember[];
+    readonly legendList: GroupHonorMember[];
+    readonly strongNewbieList: GroupHonorMember[];
+    readonly emotionList: GroupHonorMember[];
+}
+/**
+ * Group bulletin announcement.
+ */
+export interface GroupAnnouncementInfo {
+    readonly noticeId: string;
+    readonly senderUin: bigint;
+    readonly publishTime: bigint;
+    readonly content: string;
+    readonly imageId: string;
+    readonly imageWidth: number;
+    readonly imageHeight: number;
+    readonly pinned: boolean;
+    readonly confirmedCount: number;
+}
+/**
+ * Group essence (pinned digest) message.
+ */
+export interface GroupEssenceMessage {
+    readonly groupId: bigint;
+    readonly messageId: number;
+    readonly msgId: string;
+    readonly msgSeq: bigint;
+    readonly msgRandom: bigint;
+    readonly senderUin: bigint;
+    readonly senderName: string;
+    readonly operatorUin: bigint;
+    readonly operatorName: string;
+    readonly addTime: bigint;
+    readonly contentSummary: string;
+}
+/**
+ * Group file metadata.
+ */
+export interface GroupFileInfo {
+    readonly fileId: string;
+    readonly fileName: string;
+    readonly fileSize: bigint;
+    readonly busId: number;
+    readonly parentFolderId: string;
+    readonly uploadTime: bigint;
+    readonly deadTime: bigint;
+    readonly modifyTime: bigint;
+    readonly downloadTimes: number;
+    readonly uploaderUin: bigint;
+    readonly uploaderName: string;
+    readonly sha1: string;
+    readonly md5: string;
+    readonly localPath: string;
+}
+/**
+ * Group file folder metadata.
+ */
+export interface GroupFolderInfo {
+    readonly folderId: string;
+    readonly parentFolderId: string;
+    readonly folderName: string;
+    readonly createTime: bigint;
+    readonly modifyTime: bigint;
+    readonly creatorUin: bigint;
+    readonly creatorName: string;
+    readonly totalFileCount: number;
+}
+/**
+ * Group files and subfolders listing.
+ */
+export interface GroupFileListResult {
+    readonly files: GroupFileInfo[];
+    readonly folders: GroupFolderInfo[];
+}
+/**
+ * Group file storage quota.
+ */
+export interface GroupFileSpaceInfo {
+    readonly totalSpace: bigint;
+    readonly usedSpace: bigint;
+}
+/**
+ * Uploaded file receipt.
+ */
+export interface FileUploadResult {
+    readonly fileId: string;
+    readonly fileName: string;
+    readonly fileSize: bigint;
+    readonly md5: string;
+}
+/**
+ * Buddy / friend entry.
+ */
+export interface FriendInfo {
+    readonly uin: bigint;
+    readonly uid: string;
+    readonly nickname: string;
+    readonly remark: string;
+    readonly categoryId: number;
+    readonly categoryName: string;
+    readonly signature: string;
+    readonly qid: string;
+    readonly sex: number;
+    readonly age: number;
+    readonly level: number;
+    readonly avatarUrl: string;
+}
+/**
+ * Buddy category group.
+ */
+export interface FriendCategoryInfo {
+    readonly categoryId: number;
+    readonly categoryName: string;
+    readonly friendCount: number;
+    readonly sortId: number;
+}
+/**
+ * Incoming friend request.
+ */
+export interface FriendRequestInfo {
+    readonly flag: string;
+    readonly initiatorUid: string;
+    readonly initiatorUin: bigint;
+    readonly initiatorName: string;
+    readonly comment: string;
+    readonly source: string;
+    readonly timestamp: bigint;
+    readonly state: number;
+}
+/**
+ * Incoming group join or invitation request.
+ */
+export interface GroupRequestInfo {
+    readonly flag: string;
+    readonly seq: string;
+    readonly groupId: bigint;
+    readonly groupName: string;
+    readonly subType: string;
+    readonly initiatorUid: string;
+    readonly initiatorUin: bigint;
+    readonly initiatorName: string;
+    readonly invitorUid: string;
+    readonly invitorUin: bigint;
+    readonly invitorName: string;
+    readonly actorUin: bigint;
+    readonly comment: string;
+    readonly timestamp: bigint;
+    readonly state: number;
+}
+/**
+ * Detailed QQ user profile.
+ */
+export interface UserProfile {
+    readonly uin: bigint;
+    readonly uid: string;
+    readonly nickname: string;
+    readonly remark: string;
+    readonly qid: string;
+    readonly signature: string;
+    readonly sex: number;
+    readonly age: number;
+    readonly birthdayYear: number;
+    readonly birthdayMonth: number;
+    readonly birthdayDay: number;
+    readonly country: string;
+    readonly province: string;
+    readonly city: string;
+    readonly level: number;
+    readonly loginDays: number;
+    readonly registerTime: bigint;
+    readonly avatarUrl: string;
+    readonly isBuddy: boolean;
+    readonly isVip: boolean;
+}
+/**
+ * Editable fields on the current account's profile.
+ */
+export interface ProfilePatch {
+    nickname?: string;
+    signature?: string;
+    sex?: number;
+    birthdayYear?: number;
+    birthdayMonth?: number;
+    birthdayDay?: number;
+}
+/**
+ * Account online presence status.
+ */
+export interface OnlineStatusInfo {
+    status: number;
+    extStatus: number | undefined;
+    batteryStatus: number | undefined;
+    customText: string | undefined;
+    customFaceId: number | undefined;
+}
+/**
+ * Detailed online status of a user.
+ */
+export interface UserStatusDetail {
+    readonly uid: string;
+    readonly uin: bigint;
+    readonly status: number;
+    readonly extStatus: number;
+    readonly batteryStatus: number;
+    readonly customText: string;
+    readonly customFaceId: number;
+    readonly termDesc: string;
+}
+/**
+ * Saved favorite sticker / custom face.
+ */
+export interface CustomFaceInfo {
+    readonly emojiId: number;
+    readonly resId: string;
+    readonly filePath: string;
+    readonly url: string;
+    readonly md5: string;
+    readonly width: number;
+    readonly height: number;
+    readonly isAnimated: boolean;
+    readonly packageId: number;
+}
+/**
+ * System QQ face resource metadata.
+ */
+export interface BaseEmojiInfo {
+    readonly emojiId: string;
+    readonly emojiName: string;
+    readonly qzoneCode: string;
+    readonly pngPath: string;
+    readonly apngPath: string;
+    readonly lottiePath: string;
+}
+/**
+ * Marketplace sticker metadata.
+ */
+export interface MarketFaceDetail {
+    readonly emojiId: string;
+    readonly emojiPackageId: number;
+    readonly key: string;
+    readonly faceName: string;
+    readonly width: number;
+    readonly height: number;
+    readonly path: string;
+    readonly url: string;
+}
+/**
+ * Detected text line from image OCR.
+ */
+export interface OcrTextDetection {
+    readonly text: string;
+    readonly confidence: number;
+}
+/**
+ * Image OCR result.
+ */
+export interface OcrResult {
+    readonly fullText: string;
+    readonly detections: OcrTextDetection[];
+}
+/**
+ * Recent conversation list entry.
+ */
+export interface RecentContactItem {
+    readonly contactId: string;
+    readonly chatType: number;
+    readonly peerUid: string;
+    readonly peerUin: bigint;
+    readonly peerName: string;
+    readonly remark: string;
+    readonly msgId: string;
+    readonly msgTime: bigint;
+    readonly unreadCount: bigint;
+    readonly pinned: boolean;
+    readonly summary: string;
+}
+/**
+ * Runtime and QQNT version metadata.
+ */
+export interface VersionInfo {
+    readonly appName: string;
+    readonly appVersion: string;
+    readonly protocolVersion: string;
+    readonly runtimeMode: string;
+    readonly qqVersion: string;
+    readonly buildId: string;
+}
+/**
+ * Live runtime health and counters.
+ */
+export interface RuntimeStatusInfo {
+    readonly online: boolean;
+    readonly good: boolean;
+    readonly mode: string;
+    readonly phase: string;
+    readonly selfUin: bigint;
+    readonly selfUid: string;
+    readonly messagesReceived: bigint;
+    readonly messagesSent: bigint;
+    readonly lastMessageTime: bigint;
+    readonly uptimeMs: bigint;
+}
+/**
+ * Host / virtualized device descriptor.
+ */
+export interface DeviceInfo {
+    readonly platform: string;
+    readonly arch: string;
+    readonly deviceName: string;
+    readonly osVersion: string;
+    readonly kernelVersion: string;
+}
+/**
+ * Resolved local/remote media info.
+ */
+export interface MediaResourceInfo {
+    readonly fileId: string;
+    readonly fileName: string;
+    readonly path: string;
+    readonly url: string;
+    readonly md5: string;
+    readonly size: bigint;
+    readonly width: number;
+    readonly height: number;
+    readonly duration: number;
+}
+/**
+ * Stranger search hit.
+ */
+export interface SearchUserResult {
+    readonly uid: string;
+    readonly uin: bigint;
+    readonly nickname: string;
+    readonly remark: string;
+    readonly avatarUrl: string;
+    readonly qid: string;
+    readonly sex: number;
+    readonly age: number;
+}
+/**
+ * Group search hit.
+ */
+export interface SearchGroupResult {
+    readonly groupId: bigint;
+    readonly groupName: string;
+    readonly memberCount: number;
+    readonly maxMemberCount: number;
+    readonly avatarUrl: string;
+    readonly intro: string;
+}
+/**
+ * QQ Collection (Weiyun favorite) item summary.
+ */
+export interface CollectionItemSummary {
+    readonly cid: string;
+    readonly category: number;
+    readonly status: number;
+    readonly createTime: bigint;
+    readonly modifyTime: bigint;
+    readonly authorUin: bigint;
+    readonly authorName: string;
+    readonly summary: string;
+}
+/**
+ * QQ Group photo album metadata.
+ */
+export interface GroupAlbumInfo {
+    readonly albumId: string;
+    readonly groupId: bigint;
+    readonly name: string;
+    readonly desc: string;
+    readonly createTime: bigint;
+    readonly updateTime: bigint;
+    readonly totalMediaCount: number;
+    readonly coverUrl: string;
+}
+/**
+ * Media item inside a QQ Group album.
+ */
+export interface GroupAlbumMediaInfo {
+    readonly lloc: string;
+    readonly albumId: string;
+    readonly batchId: string;
+    readonly mediaType: number;
+    readonly url: string;
+    readonly width: number;
+    readonly height: number;
+    readonly uploadTime: bigint;
+    readonly uploaderUin: bigint;
+}
+/**
+ * QQ File Assistant item.
+ */
+export interface FileAssistantItem {
+    readonly id: string;
+    readonly fileName: string;
+    readonly filePath: string;
+    readonly fileSize: bigint;
+    readonly fileStatus: number;
+    readonly progress: number;
+    readonly sessionTime: bigint;
+    readonly thumbPath: string;
+}
+/**
+ * QQ FlashTransfer file set.
+ */
+export interface FlashTransferFileSet {
+    readonly fileSetId: string;
+    readonly name: string;
+    readonly totalFileCount: bigint;
+    readonly totalFileSize: bigint;
+    readonly createTime: bigint;
+    readonly expireTime: bigint;
+    readonly shareLink: string;
+    readonly status: number;
+}
+/**
+ * QQ Bot / Robot friend info.
+ */
+export interface RobotFriendInfo {
+    readonly uid: string;
+    readonly uin: bigint;
+    readonly name: string;
+    readonly desc: string;
+    readonly avatarUrl: string;
+}
+/**
+ * Current account's QQ Guild (GPro) profile.
+ */
+export interface GuildSelfProfile {
+    readonly tinyId: string;
+    readonly nickname: string;
+    readonly avatarUrl: string;
+}
+/**
+ * Joined QQ Guild summary.
+ */
+export interface GuildSummaryInfo {
+    readonly guildId: string;
+    readonly guildName: string;
+    readonly guildNumber: string;
+    readonly avatarUrl: string;
+    readonly memberCount: bigint;
+    readonly joinTime: bigint;
+}
+/**
+ * QQ Guild channel entry.
+ */
+export interface GuildChannelInfo {
+    readonly guildId: string;
+    readonly channelId: string;
+    readonly channelName: string;
+    readonly channelType: number;
+    readonly categoryId: string;
+    readonly categoryName: string;
+}
+/**
+ * QQNT authentication, login, and web credentials service.
+ */
+export class NtAuthApi {
+    getSelfInfo(): Promise<AccountInfo>;
+    getLoginState(): Promise<LoginStateInfo>;
+    isOnline(): boolean;
+    fetchQrCode(): Promise<QrCodeInfo>;
+    startQrPolling(): Promise<void>;
+    abortQrPolling(): Promise<void>;
+    cancelQrLogin(): Promise<void>;
+    loginWithPassword(uin: number | string, passwordMd5Hex: string): Promise<void>;
+    quickLogin(uin: number | string): Promise<void>;
+    getQuickLoginList(): Promise<QuickLoginAccount[]>;
+    deleteLoginAccount(uin: number | string): Promise<void>;
+    resetLoginInfo(): Promise<void>;
+    submitSmsCode(code: string): Promise<void>;
+    getMachineGuid(): Promise<string>;
+    setAutoLogin(enable: boolean): Promise<void>;
+    logout(): Promise<void>;
+    getClientKey(): Promise<ClientKeyInfo>;
+    getWebCredentials(domain?: string): Promise<WebCredentials>;
+    getCookies(domain?: string): Promise<string>;
+    getCsrfToken(domain?: string): Promise<bigint>;
+    getSkey(): Promise<string>;
+    getPskey(domain: string): Promise<string>;
+}
+/**
+ * QQNT ticket, pskey, pt4token, openid, and third-party signature service.
+ */
+export class NtTicketApi {
+    forceFetchClientKey(): Promise<ClientKeyInfo>;
+    getPskey(domain?: string): Promise<string>;
+    getPskeys(domains: string[]): Promise<Record<string, string>>;
+    getPt4Token(domain?: string): Promise<string>;
+    getOpenId(appId: number | string, appIdToken?: string): Promise<string>;
+    getThirdPartySig(sigType: number, appId: number | string): Promise<string>;
+    getWebCredentials(domain?: string): Promise<WebCredentials>;
+    getCookies(domain?: string): Promise<string>;
+    getCsrfToken(domain?: string): Promise<bigint>;
+}
+/**
+ * QQNT message sending, recall, history, forward, reaction, and poke service.
+ */
+export class NtMsgApi {
+    sendMessage(peer: Peer, content: string | MessageSegment | ReadonlyArray<MessageSegment> | { build(): MessageSegment[] }): Promise<SendMessageResult>;
+    sendPrivateMessage(userUin: number | string, content: string | MessageSegment | ReadonlyArray<MessageSegment> | { build(): MessageSegment[] }): Promise<SendMessageResult>;
+    sendGroupMessage(groupId: number | string, content: string | MessageSegment | ReadonlyArray<MessageSegment> | { build(): MessageSegment[] }): Promise<SendMessageResult>;
+    sendTempMessage(groupId: number | string, userUin: number | string, content: string | MessageSegment | ReadonlyArray<MessageSegment> | { build(): MessageSegment[] }): Promise<SendMessageResult>;
+    prepareTempChat(groupId: number | string, userUin: number | string, peerNickname?: string): Promise<void>;
+    recallMessage(peer: Peer, msgId: string): Promise<void>;
+    recallMessageById(messageId: number): Promise<void>;
+    recallMessageByRawId(msgId: string): Promise<void>;
+    deleteMessages(peer: Peer, msgIds: string[]): Promise<void>;
+    getMessage(peer: Peer, msgId: string): Promise<MessageRecord>;
+    getMessageById(messageId: number): Promise<MessageRecord>;
+    getMessageByRawId(msgId: string): Promise<MessageRecord>;
+    getSingleMessageBySeq(peer: Peer, msgSeq: number | bigint): Promise<MessageRecord>;
+    getHistoryMessages(peer: Peer, anchorMsgId?: string, count?: number): Promise<MessageRecord[]>;
+    getGroupHistoryMessages(groupId: number | string, startMsgSeq?: number | bigint, count?: number): Promise<MessageRecord[]>;
+    getFriendHistoryMessages(userUin: number | string, anchorMsgId?: string, count?: number): Promise<MessageRecord[]>;
+    getMessagesBySeqAndCount(peer: Peer, startMsgSeq: number | bigint, count?: number, queryDown?: boolean, includeDeleted?: boolean): Promise<MessageRecord[]>;
+    queryPicOrVideoMessages(peer: Peer, anchorMsgId?: string, count?: number): Promise<MessageRecord[]>;
+    queryFileMessages(peer: Peer, anchorMsgId?: string, count?: number): Promise<MessageRecord[]>;
+    queryFirstMsgSeq(peer: Peer, timestampSec: number | bigint): Promise<bigint>;
+    setDraft(peer: Peer, content: string | MessageSegment | ReadonlyArray<MessageSegment> | { build(): MessageSegment[] }): Promise<void>;
+    getDraft(peer: Peer): Promise<string>;
+    deleteDraft(peer: Peer): Promise<void>;
+    forwardMessage(srcPeer: Peer, dstPeer: Peer, msgIds: string[]): Promise<void>;
+    forwardMessageWithComment(srcPeer: Peer, dstPeer: Peer, msgIds: string[], comment: string | MessageSegment | ReadonlyArray<MessageSegment> | { build(): MessageSegment[] }): Promise<void>;
+    sendForwardNodes(peer: Peer, nodes: ForwardNode[], prompt?: string, summary?: string, source?: string): Promise<SendMessageResult>;
+    sendGroupForwardMessage(groupId: number | string, nodes: ForwardNode[], prompt?: string, summary?: string, source?: string): Promise<SendMessageResult>;
+    sendPrivateForwardMessage(userUin: number | string, nodes: ForwardNode[], prompt?: string, summary?: string, source?: string): Promise<SendMessageResult>;
+    getForwardMessages(resId: string): Promise<ForwardMessageItem[]>;
+    fetchLongMsg(peer: Peer, msgId: string): Promise<void>;
+    addLocalRecordMessage(peer: Peer, content: string | MessageSegment | ReadonlyArray<MessageSegment> | { build(): MessageSegment[] }): Promise<void>;
+    setEmojiLike(peer: Peer, msgId: string, emojiId: string, set?: boolean): Promise<void>;
+    setEmojiLikeById(messageId: number, emojiId: string, set?: boolean): Promise<void>;
+    getEmojiLikesList(peer: Peer, msgSeq: number | bigint, emojiId: string, count?: number): Promise<EmojiLikeUserInfo[]>;
+    markPeerRead(peer: Peer): Promise<void>;
+    markAllRead(): Promise<void>;
+    sendFriendPoke(userUin: number | string): Promise<void>;
+    sendGroupPoke(groupId: number | string, targetUin: number | string): Promise<void>;
+    recallPoke(peer: Peer, msgId: string): Promise<void>;
+    sendTypingStatus(userUin: number | string, typing?: boolean): Promise<void>;
+    translateVoiceToText(peer: Peer, msgId: string): Promise<string>;
+    fetchUrlInfo(urls: string[]): Promise<UrlPreviewInfo[]>;
+}
+/**
+ * QQNT native RichMedia download, upload, video URL, and image translation service.
+ */
+export class NtRichMediaApi {
+    downloadMessageMedia(peer: Peer, msgId: string, elementId?: string, downloadType?: number, thumbSize?: number, savePath?: string): Promise<string>;
+    downloadMediaByToken(token: string, savePath?: string): Promise<MediaResourceInfo>;
+    uploadFileWithoutMsg(peer: Peer, filePath: string, bizType?: number): Promise<MediaResourceInfo>;
+    getVideoPlayUrl(peer: Peer, msgId: string, elementId?: string): Promise<string>;
+    downloadGroupFile(groupId: number | string, fileId: string, busId?: number, savePath?: string): Promise<MediaResourceInfo>;
+    downloadPrivateFile(userUin: number | string, fileUuid: string, fileName?: string, fileSize?: number | bigint, savePath?: string): Promise<MediaResourceInfo>;
+    renameGroupFile(groupId: number | string, fileId: string, parentFolderId: string, newFileName: string, busId?: number): Promise<void>;
+    transGroupFile(groupId: number | string, fileId: string): Promise<void>;
+    getGroupFileInfo(groupId: number | string, fileId: string): Promise<GroupFileInfo>;
+    searchGroupFiles(groupIds: (number | string)[], keyword: string, count?: number): Promise<GroupFileInfo[]>;
+    cancelTransferTask(peer: Peer, fileModelIds: string[]): Promise<void>;
+    translateImage(imageFile: string, targetLang?: string): Promise<string>;
+    getTempDir(kind?: string): Promise<string>;
+}
+/**
+ * QQNT group administration, bulletins, essence, honor, and join requests service.
+ */
+export class NtGroupApi {
+    getList(forceRefresh?: boolean): Promise<GroupInfo[]>;
+    getInfo(groupId: number | string, forceRefresh?: boolean): Promise<GroupInfo>;
+    getMemberList(groupId: number | string, forceRefresh?: boolean): Promise<GroupMemberInfo[]>;
+    getMemberInfo(groupId: number | string, userUin: number | string, forceRefresh?: boolean): Promise<GroupMemberInfo>;
+    searchMembers(groupId: number | string, keyword: string): Promise<GroupMemberInfo[]>;
+    getShutUpMemberList(groupId: number | string): Promise<GroupMemberInfo[]>;
+    getRemainAtAllCount(groupId: number | string): Promise<GroupAtAllRemainInfo>;
+    kickMember(groupId: number | string, userUin: number | string, rejectAddAgain?: boolean, reason?: string): Promise<void>;
+    muteMember(groupId: number | string, userUin: number | string, durationSeconds: number): Promise<void>;
+    muteAll(groupId: number | string, enable: boolean): Promise<void>;
+    setAdmin(groupId: number | string, userUin: number | string, enable: boolean): Promise<void>;
+    transferGroup(groupId: number | string, targetUin: number | string): Promise<void>;
+    setCard(groupId: number | string, userUin: number | string, card: string): Promise<void>;
+    setSpecialTitle(groupId: number | string, userUin: number | string, specialTitle: string, durationSeconds?: number | bigint): Promise<void>;
+    setIdentityTitleInfo(groupId: number | string, userUin: number | string, titleId: number, titleText?: string): Promise<void>;
+    setName(groupId: number | string, groupName: string): Promise<void>;
+    setRemark(groupId: number | string, remark: string): Promise<void>;
+    setMsgMask(groupId: number | string, maskType: number): Promise<void>;
+    setTop(groupId: number | string, isTop: boolean): Promise<void>;
+    setAvatar(groupId: number | string, imageFile: string): Promise<void>;
+    quit(groupId: number | string): Promise<void>;
+    dismiss(groupId: number | string): Promise<void>;
+    getAnnouncements(groupId: number | string): Promise<GroupAnnouncementInfo[]>;
+    sendAnnouncement(groupId: number | string, content: string, imageFile?: string, pinned?: boolean): Promise<string>;
+    deleteAnnouncement(groupId: number | string, noticeId: string): Promise<void>;
+    getEssenceMessages(groupId: number | string): Promise<GroupEssenceMessage[]>;
+    addEssenceMessage(groupId: number | string, messageId: number): Promise<void>;
+    removeEssenceMessage(groupId: number | string, messageId: number): Promise<void>;
+    getHonorInfo(groupId: number | string, type?: string): Promise<GroupHonorInfo>;
+    signIn(groupId: number | string): Promise<void>;
+    requestJoinGroup(groupId: number | string, comment?: string): Promise<void>;
+    getShareCardArkJson(groupId: number | string): Promise<string>;
+    getPendingRequests(): Promise<GroupRequestInfo[]>;
+    handleRequest(flag: string, approve: boolean, reason?: string): Promise<void>;
+}
+/**
+ * QQNT friend / buddy list, remark, categories, profile like, and friend requests.
+ */
+export class NtFriendApi {
+    getList(forceRefresh?: boolean): Promise<FriendInfo[]>;
+    getCategories(): Promise<FriendCategoryInfo[]>;
+    getByUin(userUin: number | string): Promise<FriendInfo>;
+    isBuddy(userUin: number | string): Promise<boolean>;
+    setRemark(userUin: number | string, remark: string): Promise<void>;
+    setCategory(userUin: number | string, categoryId: number): Promise<void>;
+    addCategory(name: string): Promise<void>;
+    renameCategory(categoryId: number, newName: string): Promise<void>;
+    deleteCategory(categoryId: number): Promise<void>;
+    setTop(userUin: number | string, isTop: boolean): Promise<void>;
+    setSpecialCare(userUin: number | string, enable: boolean): Promise<void>;
+    setMsgNotify(userUin: number | string, enable: boolean): Promise<void>;
+    deleteFriend(userUin: number | string, block?: boolean): Promise<void>;
+    sendLike(userUin: number | string, times?: number): Promise<void>;
+    sendPoke(userUin: number | string): Promise<void>;
+    isBlacklisted(userUin: number | string): Promise<boolean>;
+    setBlock(userUin: number | string, block: boolean): Promise<void>;
+    requestAddFriend(userUin: number | string, message?: string, remark?: string, categoryId?: number): Promise<void>;
+    getPendingRequests(): Promise<FriendRequestInfo[]>;
+    handleRequest(flag: string, approve: boolean, remark?: string): Promise<void>;
+    getDoubtPendingRequests(count?: number): Promise<FriendRequestInfo[]>;
+    approveDoubtRequest(flagOrUid: string, remark?: string): Promise<void>;
+    deleteDoubtRequest(flagOrUid: string): Promise<void>;
+    getShareCardArkJson(userUin: number | string): Promise<string>;
+}
+/**
+ * QQNT group/private file transfer and rich-media resource service.
+ */
+export class NtFileApi {
+    uploadGroupFile(groupId: number | string, file: string, name?: string, parentFolderId?: string): Promise<FileUploadResult>;
+    uploadPrivateFile(userUin: number | string, file: string, name?: string): Promise<FileUploadResult>;
+    getGroupRootFiles(groupId: number | string): Promise<GroupFileListResult>;
+    getGroupFolderFiles(groupId: number | string, folderId: string): Promise<GroupFileListResult>;
+    getGroupFileSpace(groupId: number | string): Promise<GroupFileSpaceInfo>;
+    createGroupFolder(groupId: number | string, folderName: string, parentFolderId?: string): Promise<string>;
+    deleteGroupFolder(groupId: number | string, folderId: string): Promise<void>;
+    renameGroupFolder(groupId: number | string, folderId: string, newName: string): Promise<void>;
+    deleteGroupFile(groupId: number | string, fileId: string, busId?: number): Promise<void>;
+    renameGroupFile(groupId: number | string, fileId: string, parentFolderId: string, newName: string, busId?: number): Promise<void>;
+    transGroupFile(groupId: number | string, fileId: string): Promise<void>;
+    moveGroupFile(groupId: number | string, fileId: string, srcFolderId: string, dstFolderId: string, busId?: number): Promise<void>;
+    getGroupFileUrl(groupId: number | string, fileId: string, busId?: number): Promise<string>;
+    getPrivateFileUrl(userUin: number | string, fileUuid: string, fileHash?: string): Promise<string>;
+    getImageInfo(fileIdOrMd5: string): Promise<MediaResourceInfo>;
+    getImageUrl(fileIdOrMd5: string, isGroup?: boolean): Promise<string>;
+    getRecordInfo(fileId: string, outFormat?: string): Promise<MediaResourceInfo>;
+    getVideoUrl(peer: Peer, msgId: string): Promise<string>;
+    downloadUrl(url: string, destPath?: string): Promise<string>;
+    cleanCache(): Promise<void>;
+}
+/**
+ * QQNT user profile, uid/uin resolution, avatar, and online presence service.
+ */
+export class NtUserApi {
+    getProfile(userUin: number | string, forceRefresh?: boolean): Promise<UserProfile>;
+    getProfileByUid(uid: string, forceRefresh?: boolean): Promise<UserProfile>;
+    resolveUid(userUin: number | string): Promise<string>;
+    resolveUin(uid: string): Promise<bigint>;
+    resolveUids(uins: (number | string)[]): Promise<Record<string, string>>;
+    resolveUins(uids: string[]): Promise<Record<string, bigint>>;
+    getCachedUin(uid: string): bigint;
+    getCachedUid(userUin: number | string): string;
+    setSelfProfile(patch: ProfilePatch): Promise<void>;
+    setSelfAvatar(imageFile: string): Promise<void>;
+    setOnlineStatus(status: OnlineStatusInfo): Promise<void>;
+    getAvatarUrl(userUin: number | string, size?: number): string;
+    getGroupAvatarUrl(groupId: number | string, size?: number): string;
+}
+/**
+ * QQNT self and friend online status & presence like service.
+ */
+export class NtOnlineStatusApi {
+    setStatus(status: OnlineStatusInfo): Promise<void>;
+    getSelfStatus(): Promise<UserStatusDetail>;
+    getUserStatus(userUin: number | string, forceRefresh?: boolean): Promise<UserStatusDetail>;
+    getOnlineFriendStatuses(): Promise<UserStatusDetail[]>;
+    setLikeStatus(userUin: number | string, businessType?: number, like?: boolean): Promise<void>;
+}
+/**
+ * QQNT recent conversations, pin management, and unread counter service.
+ */
+export class NtRecentApi {
+    getList(count?: number): Promise<RecentContactItem[]>;
+    setPinned(peer: Peer, pinned: boolean): Promise<void>;
+    deleteRecentContact(peer: Peer): Promise<void>;
+    clearRecentContacts(): Promise<void>;
+    markRead(peer: Peer): Promise<void>;
+    getUnreadCount(): Promise<bigint>;
+}
+/**
+ * QQNT native avatar local cache and download service.
+ */
+export class NtAvatarApi {
+    getUserAvatarPath(userUin: number | string, size?: number): Promise<string>;
+    forceDownloadUserAvatar(userUin: number | string, size?: number): Promise<string>;
+    getGroupAvatarPath(groupId: number | string, size?: number): Promise<string>;
+    forceDownloadGroupAvatar(groupId: number | string, size?: number): Promise<string>;
+    getUserAvatarUrl(userUin: number | string, size?: number): string;
+    getGroupAvatarUrl(groupId: number | string, size?: number): string;
+}
+/**
+ * QQNT favorite stickers, market faces, dragon emoji chain, and image OCR service.
+ */
+export class NtEmojiApi {
+    getFavEmojis(count?: number): Promise<CustomFaceInfo[]>;
+    addFavEmoji(imageFile: string): Promise<void>;
+    deleteFavEmojis(resIds: string[]): Promise<void>;
+    fetchSysEmojis(): Promise<BaseEmojiInfo[]>;
+    downloadBaseEmoji(emojiId: string): Promise<string>;
+    fetchMarketFaceInfo(emojiId: string, key?: string, emojiPackageId?: number): Promise<MarketFaceDetail>;
+    ocrImage(imageFile: string): Promise<OcrResult>;
+    joinDragonEmoji(peer: Peer, msgId: string, emojiId: number): Promise<void>;
+}
+/**
+ * QQNT stranger, group, and local chat search service.
+ */
+export class NtSearchApi {
+    searchStranger(keyword: string): Promise<SearchUserResult[]>;
+    searchGroup(keyword: string): Promise<SearchGroupResult[]>;
+    searchLocalInfo(keyword: string, searchType?: number): Promise<string>;
+    clearSearchHistory(): Promise<void>;
+}
+/**
+ * QQNT Collection (Weiyun favorites) service.
+ */
+export class NtCollectionApi {
+    getList(category?: number, count?: number): Promise<CollectionItemSummary[]>;
+    createTextCollection(text: string): Promise<string>;
+    deleteCollections(cidList: string[]): Promise<void>;
+    searchCollections(keyword: string): Promise<CollectionItemSummary[]>;
+}
+/**
+ * QQNT Group photo album service.
+ */
+export class NtAlbumApi {
+    getGroupAlbums(groupId: number | string): Promise<GroupAlbumInfo[]>;
+    createGroupAlbum(groupId: number | string, name: string, desc?: string): Promise<string>;
+    deleteGroupAlbum(groupId: number | string, albumId: string): Promise<void>;
+    getGroupAlbumMedias(groupId: number | string, albumId: string): Promise<GroupAlbumMediaInfo[]>;
+    quoteMessageToGroupAlbum(groupId: number | string, albumId: string, msgId: string): Promise<void>;
+}
+/**
+ * QQNT File Assistant service.
+ */
+export class NtFileAssistantApi {
+    getFiles(count?: number): Promise<FileAssistantItem[]>;
+    downloadFiles(fileIds: string[]): Promise<void>;
+    deleteFiles(fileIds: string[]): Promise<void>;
+    cancelFileAction(fileId: string): Promise<void>;
+    saveFileAs(fileId: string, targetDir: string): Promise<void>;
+}
+/**
+ * QQNT FlashTransfer large-file set service.
+ */
+export class NtFlashTransferApi {
+    getFileSetList(sceneType?: number): Promise<FlashTransferFileSet[]>;
+    getFileSetInfo(fileSetId: string): Promise<FlashTransferFileSet>;
+    getShareLink(fileSetId: string): Promise<string>;
+    startDownload(fileSetId: string, sceneType?: number): Promise<void>;
+}
+/**
+ * QQNT Setting and UnitedConfig service.
+ */
+export class NtSettingApi {
+    getAutoLoginSwitch(): Promise<boolean>;
+    setAutoLoginSwitch(enable: boolean): Promise<void>;
+    loadUnitedConfig(group: string): Promise<string>;
+    isUnitedConfigSwitchOn(group: string): Promise<boolean>;
+}
+/**
+ * QQNT StorageClean cache inspection and cleanup service.
+ */
+export class NtStorageApi {
+    scanCache(): Promise<bigint>;
+    clearChatCache(peers: Peer[]): Promise<void>;
+    clearAllCache(): Promise<void>;
+}
+/**
+ * QQNT Robot / QQ Bot friend and command service.
+ */
+export class NtRobotApi {
+    getAllRobots(): Promise<RobotFriendInfo[]>;
+    getRobotFunctions(peer: Peer, robotUin: number | string): Promise<string>;
+    resetConversation(robotUin: number | string): Promise<void>;
+}
+/**
+ * QQNT Guild (GPro QQ Channels) profile, guild list, and channel list service.
+ */
+export class NtGuildApi {
+    getSelfProfile(): Promise<GuildSelfProfile>;
+    getGuildList(forceRefresh?: boolean): Promise<GuildSummaryInfo[]>;
+    getChannelList(guildId: string, forceRefresh?: boolean): Promise<GuildChannelInfo[]>;
+}
+/**
+ * QQNT runtime status, version, server clock, file hash, and controlled OIDB/MSF gateway.
+ */
+export class NtSystemApi {
+    getVersionInfo(): VersionInfo;
+    getStatus(): RuntimeStatusInfo;
+    getDeviceInfo(): DeviceInfo;
+    canSendImage(): boolean;
+    canSendRecord(): boolean;
+    getServerTimeMs(): Promise<bigint>;
+    getMsfStatus(): Promise<number>;
+    computeFileMd5(filePath: string): Promise<string>;
+    computeFileSha1(filePath: string): Promise<string>;
+    trimWorkingSet(): Promise<void>;
+    callOidb(cmd: number, serviceType: number, body: ArrayBuffer | ArrayBufferView, timeoutMs?: number): Promise<Uint8Array>;
+    sendMsfRequest(command: string, body: ArrayBuffer | ArrayBufferView, timeoutMs?: number): Promise<Uint8Array>;
+}
+/**
+ * Unified high-level QQNT client API shared across desktop and headless runtimes.
+ */
+export class NtClientApi {
+    isReady(): boolean;
+    readonly auth: NtAuthApi;
+    readonly ticket: NtTicketApi;
+    readonly msg: NtMsgApi;
+    readonly richMedia: NtRichMediaApi;
+    readonly group: NtGroupApi;
+    readonly friend: NtFriendApi;
+    readonly friends: NtFriendApi;
+    readonly file: NtFileApi;
+    readonly user: NtUserApi;
+    readonly profile: NtUserApi;
+    readonly onlineStatus: NtOnlineStatusApi;
+    readonly recent: NtRecentApi;
+    readonly avatar: NtAvatarApi;
+    readonly emoji: NtEmojiApi;
+    readonly search: NtSearchApi;
+    readonly collection: NtCollectionApi;
+    readonly album: NtAlbumApi;
+    readonly fileAssistant: NtFileAssistantApi;
+    readonly flashTransfer: NtFlashTransferApi;
+    readonly setting: NtSettingApi;
+    readonly storage: NtStorageApi;
+    readonly robot: NtRobotApi;
+    readonly guild: NtGuildApi;
+    readonly system: NtSystemApi;
+    invokeKernel(serviceName: string, methodName: string, argsJson?: string): Promise<string>;
+    callWrapperService(serviceGetter: string, methodName: string, args?: unknown): unknown;
+}
+
+export interface ReadyEvent {
+    readonly uin: bigint;
+    readonly uid: string;
+    readonly nickname: string;
+    readonly runtimeMode: string;
+    readonly qqVersion: string;
+}
+export interface LoginQrCodeEvent {
+    readonly pngBase64: string;
+    readonly qrcodeUrl: string;
+    readonly expireSeconds: number;
+    readonly pngPath: string;
+}
+export interface LoginQrCodeScannedEvent {
+    readonly uin: bigint;
+    readonly avatarUrl: string;
+}
+export interface LoginVerifyRequiredEvent {
+    readonly url: string;
+    readonly phone: string;
+    readonly tips: string;
+}
+export interface LoginConnectedEvent {
+    readonly timestamp: bigint;
+}
+export interface LoginDisconnectedEvent {
+    readonly reason: number;
+    readonly message: string;
+}
+export interface LoginFailedEvent {
+    readonly code: number;
+    readonly message: string;
+    readonly verifyUrl: string;
+}
+export interface KickedOfflineEvent {
+    readonly reason: number;
+    readonly tipsTitle: string;
+    readonly tipsContent: string;
+}
+export interface MessageEvent {
+    readonly messageId: number;
+    readonly msgId: string;
+    readonly msgSeq: bigint;
+    readonly msgRandom: bigint;
+    readonly timestamp: bigint;
+    readonly chatType: number;
+    readonly subType: string;
+    readonly peerUid: string;
+    readonly peerUin: bigint;
+    readonly groupId: bigint;
+    readonly groupName: string;
+    readonly senderUin: bigint;
+    readonly senderUid: string;
+    readonly senderName: string;
+    readonly senderCard: string;
+    readonly senderRole: string;
+    readonly senderTitle: string;
+    readonly senderSex: number;
+    readonly senderAge: number;
+    readonly senderLevel: number;
+    readonly senderArea: string;
+    readonly rawText: string;
+    readonly segments: MessageSegment[];
+    readonly quote?: QuotedMessage;
+    readonly selfUin: bigint;
+    readonly selfUid: string;
+}
+export interface MessageRecalledEvent {
+    readonly messageId: number;
+    readonly msgId: string;
+    readonly msgSeq: bigint;
+    readonly chatType: number;
+    readonly peerUid: string;
+    readonly groupId: bigint;
+    readonly senderUin: bigint;
+    readonly senderUid: string;
+    readonly operatorUin: bigint;
+    readonly operatorUid: string;
+    readonly timestamp: bigint;
+    readonly wording: string;
+}
+export interface GroupMemberIncreaseEvent {
+    readonly groupId: bigint;
+    readonly userUin: bigint;
+    readonly userUid: string;
+    readonly operatorUin: bigint;
+    readonly operatorUid: string;
+    readonly subType: string;
+    readonly timestamp: bigint;
+}
+export interface GroupMemberDecreaseEvent {
+    readonly groupId: bigint;
+    readonly userUin: bigint;
+    readonly userUid: string;
+    readonly operatorUin: bigint;
+    readonly operatorUid: string;
+    readonly subType: string;
+    readonly timestamp: bigint;
+}
+export interface GroupAdminChangeEvent {
+    readonly groupId: bigint;
+    readonly userUin: bigint;
+    readonly userUid: string;
+    readonly enabled: boolean;
+    readonly timestamp: bigint;
+}
+export interface GroupMuteEvent {
+    readonly groupId: bigint;
+    readonly userUin: bigint;
+    readonly userUid: string;
+    readonly operatorUin: bigint;
+    readonly operatorUid: string;
+    readonly durationSeconds: bigint;
+    readonly timestamp: bigint;
+}
+export interface GroupWholeMuteEvent {
+    readonly groupId: bigint;
+    readonly operatorUin: bigint;
+    readonly operatorUid: string;
+    readonly enabled: boolean;
+    readonly timestamp: bigint;
+}
+export interface GroupNameChangeEvent {
+    readonly groupId: bigint;
+    readonly operatorUin: bigint;
+    readonly newName: string;
+    readonly timestamp: bigint;
+}
+export interface GroupCardChangeEvent {
+    readonly groupId: bigint;
+    readonly userUin: bigint;
+    readonly oldCard: string;
+    readonly newCard: string;
+    readonly timestamp: bigint;
+}
+export interface GroupTitleChangeEvent {
+    readonly groupId: bigint;
+    readonly userUin: bigint;
+    readonly title: string;
+    readonly timestamp: bigint;
+}
+export interface GroupEssenceChangeEvent {
+    readonly groupId: bigint;
+    readonly messageId: number;
+    readonly msgSeq: bigint;
+    readonly senderUin: bigint;
+    readonly operatorUin: bigint;
+    readonly added: boolean;
+    readonly timestamp: bigint;
+}
+export interface GroupReactionEvent {
+    readonly groupId: bigint;
+    readonly messageId: number;
+    readonly msgId: string;
+    readonly msgSeq: bigint;
+    readonly operatorUin: bigint;
+    readonly operatorUid: string;
+    readonly emojiId: string;
+    readonly emojiType: number;
+    readonly added: boolean;
+    readonly count: number;
+    readonly timestamp: bigint;
+}
+export interface GroupPokeEvent {
+    readonly groupId: bigint;
+    readonly senderUin: bigint;
+    readonly targetUin: bigint;
+    readonly action: string;
+    readonly suffix: string;
+    readonly timestamp: bigint;
+}
+export interface GroupFileUploadEvent {
+    readonly groupId: bigint;
+    readonly userUin: bigint;
+    readonly fileId: string;
+    readonly fileName: string;
+    readonly fileSize: bigint;
+    readonly busId: number;
+    readonly timestamp: bigint;
+}
+export interface GroupLuckyKingEvent {
+    readonly groupId: bigint;
+    readonly senderUin: bigint;
+    readonly targetUin: bigint;
+    readonly timestamp: bigint;
+}
+export interface GroupHonorChangeEvent {
+    readonly groupId: bigint;
+    readonly userUin: bigint;
+    readonly honorType: string;
+    readonly timestamp: bigint;
+}
+export interface GroupDisbandEvent {
+    readonly groupId: bigint;
+    readonly operatorUin: bigint;
+    readonly timestamp: bigint;
+}
+export interface FriendAddEvent {
+    readonly userUin: bigint;
+    readonly userUid: string;
+    readonly nickname: string;
+    readonly timestamp: bigint;
+}
+export interface FriendDeleteEvent {
+    readonly userUin: bigint;
+    readonly userUid: string;
+    readonly timestamp: bigint;
+}
+export interface FriendPokeEvent {
+    readonly senderUin: bigint;
+    readonly targetUin: bigint;
+    readonly action: string;
+    readonly suffix: string;
+    readonly timestamp: bigint;
+}
+export interface FriendFileUploadEvent {
+    readonly userUin: bigint;
+    readonly fileId: string;
+    readonly fileName: string;
+    readonly fileSize: bigint;
+    readonly fileHash: string;
+    readonly timestamp: bigint;
+}
+export interface FriendTypingEvent {
+    readonly userUin: bigint;
+    readonly userUid: string;
+    readonly timestamp: bigint;
+}
+export interface ProfileLikeEvent {
+    readonly operatorUin: bigint;
+    readonly operatorNick: string;
+    readonly count: number;
+    readonly timestamp: bigint;
+}
+export interface ContactPinChangeEvent {
+    readonly chatType: number;
+    readonly peerUid: string;
+    readonly peerUin: bigint;
+    readonly pinned: boolean;
+    readonly timestamp: bigint;
+}
 
 /**
  * Built-in event topic specifications.
@@ -299,5 +1693,43 @@ export interface CloverBuiltinEventSpecs {
     "clovernt:o3-send": { args: [o3Packet: O3Packet]; cancellable: true; mutable: true };
     "clovernt:o3-recv": { args: [o3Packet: O3Packet]; cancellable: true; mutable: true };
     "clovernt:credential": { args: [credential: Credential]; cancellable: false; mutable: false };
+    "clovernt:ready": { args: [readyEvent: ReadyEvent]; cancellable: false; mutable: false };
+    "clovernt:login-qrcode": { args: [loginQrCodeEvent: LoginQrCodeEvent]; cancellable: false; mutable: false };
+    "clovernt:login-qrcode-scanned": { args: [loginQrCodeScannedEvent: LoginQrCodeScannedEvent]; cancellable: false; mutable: false };
+    "clovernt:login-verify-required": { args: [loginVerifyRequiredEvent: LoginVerifyRequiredEvent]; cancellable: false; mutable: false };
+    "clovernt:login-connected": { args: [loginConnectedEvent: LoginConnectedEvent]; cancellable: false; mutable: false };
+    "clovernt:login-disconnected": { args: [loginDisconnectedEvent: LoginDisconnectedEvent]; cancellable: false; mutable: false };
+    "clovernt:login-failed": { args: [loginFailedEvent: LoginFailedEvent]; cancellable: false; mutable: false };
+    "clovernt:kicked-offline": { args: [kickedOfflineEvent: KickedOfflineEvent]; cancellable: false; mutable: false };
+    "clovernt:message": { args: [messageEvent: MessageEvent]; cancellable: true; mutable: false };
+    "clovernt:private-message": { args: [messageEvent: MessageEvent]; cancellable: true; mutable: false };
+    "clovernt:group-message": { args: [messageEvent: MessageEvent]; cancellable: true; mutable: false };
+    "clovernt:temp-message": { args: [messageEvent: MessageEvent]; cancellable: true; mutable: false };
+    "clovernt:message-sent": { args: [messageEvent: MessageEvent]; cancellable: false; mutable: false };
+    "clovernt:message-recalled": { args: [messageRecalledEvent: MessageRecalledEvent]; cancellable: false; mutable: false };
+    "clovernt:group-member-increase": { args: [groupMemberIncreaseEvent: GroupMemberIncreaseEvent]; cancellable: false; mutable: false };
+    "clovernt:group-member-decrease": { args: [groupMemberDecreaseEvent: GroupMemberDecreaseEvent]; cancellable: false; mutable: false };
+    "clovernt:group-admin-change": { args: [groupAdminChangeEvent: GroupAdminChangeEvent]; cancellable: false; mutable: false };
+    "clovernt:group-mute": { args: [groupMuteEvent: GroupMuteEvent]; cancellable: false; mutable: false };
+    "clovernt:group-whole-mute": { args: [groupWholeMuteEvent: GroupWholeMuteEvent]; cancellable: false; mutable: false };
+    "clovernt:group-name-change": { args: [groupNameChangeEvent: GroupNameChangeEvent]; cancellable: false; mutable: false };
+    "clovernt:group-card-change": { args: [groupCardChangeEvent: GroupCardChangeEvent]; cancellable: false; mutable: false };
+    "clovernt:group-title-change": { args: [groupTitleChangeEvent: GroupTitleChangeEvent]; cancellable: false; mutable: false };
+    "clovernt:group-essence-change": { args: [groupEssenceChangeEvent: GroupEssenceChangeEvent]; cancellable: false; mutable: false };
+    "clovernt:group-reaction": { args: [groupReactionEvent: GroupReactionEvent]; cancellable: false; mutable: false };
+    "clovernt:group-poke": { args: [groupPokeEvent: GroupPokeEvent]; cancellable: false; mutable: false };
+    "clovernt:group-file-upload": { args: [groupFileUploadEvent: GroupFileUploadEvent]; cancellable: false; mutable: false };
+    "clovernt:group-lucky-king": { args: [groupLuckyKingEvent: GroupLuckyKingEvent]; cancellable: false; mutable: false };
+    "clovernt:group-honor-change": { args: [groupHonorChangeEvent: GroupHonorChangeEvent]; cancellable: false; mutable: false };
+    "clovernt:group-disband": { args: [groupDisbandEvent: GroupDisbandEvent]; cancellable: false; mutable: false };
+    "clovernt:friend-add": { args: [friendAddEvent: FriendAddEvent]; cancellable: false; mutable: false };
+    "clovernt:friend-delete": { args: [friendDeleteEvent: FriendDeleteEvent]; cancellable: false; mutable: false };
+    "clovernt:friend-poke": { args: [friendPokeEvent: FriendPokeEvent]; cancellable: false; mutable: false };
+    "clovernt:friend-file-upload": { args: [friendFileUploadEvent: FriendFileUploadEvent]; cancellable: false; mutable: false };
+    "clovernt:friend-typing": { args: [friendTypingEvent: FriendTypingEvent]; cancellable: false; mutable: false };
+    "clovernt:profile-like": { args: [profileLikeEvent: ProfileLikeEvent]; cancellable: false; mutable: false };
+    "clovernt:contact-pin-change": { args: [contactPinChangeEvent: ContactPinChangeEvent]; cancellable: false; mutable: false };
+    "clovernt:friend-request": { args: [friendRequestInfo: FriendRequestInfo]; cancellable: false; mutable: false };
+    "clovernt:group-request": { args: [groupRequestInfo: GroupRequestInfo]; cancellable: false; mutable: false };
 }
 export type CloverBuiltinEventName = keyof CloverBuiltinEventSpecs;
