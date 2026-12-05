@@ -10,8 +10,8 @@ function proxy() {
     get: (_target, property) => runtime()[property]
   });
 }
-const clovernt = proxy();
-const cloverntRenderer = proxy();
+const clovernt = /* @__PURE__ */ proxy();
+const cloverntRenderer = /* @__PURE__ */ proxy();
 export {
   clovernt,
   cloverntRenderer
