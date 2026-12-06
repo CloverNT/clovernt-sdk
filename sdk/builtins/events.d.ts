@@ -1,0 +1,11 @@
+import type { CloverEvents } from "../events";
+import { EventPriority } from "../events";
+export * from "../events";
+export declare const events: CloverEvents;
+export declare const on: CloverEvents["on"];
+export declare const once: CloverEvents["once"];
+export declare const monitor: CloverEvents["monitor"];
+export declare function off(id: number): boolean;
+export declare const emit: CloverEvents["emit"];
+export { EventPriority };
+export default events;

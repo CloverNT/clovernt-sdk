@@ -1,0 +1,17 @@
+import type { CloverLogger } from "../../shared/log";
+import type { CloverFontsApi, CloverRendererBridgeApi, CloverRuntimeApi } from "../../shared/public";
+import type { CloverUiApi } from "../../shared/settings";
+import type { RendererCloverApi } from "../runtime";
+import { cloverntRenderer } from "../runtime";
+import { openCloverSettings, registerSettingsPage, unregisterSettingsPage } from "../settings";
+export type { CloverFontsApi, CloverLogger, CloverRendererBridgeApi, CloverRuntimeApi, CloverUiApi, RendererCloverApi };
+export declare const ui: CloverUiApi;
+export declare const runtime: CloverRuntimeApi;
+export declare const fonts: CloverFontsApi;
+export declare const bridge: CloverRendererBridgeApi;
+export declare function log(scope: string): CloverLogger;
+export declare function invoke(channel: string, ...args: unknown[]): Promise<unknown>;
+export declare function send(channel: string, ...args: unknown[]): void;
+export declare function on(channel: string, listener: (...args: unknown[]) => void): () => void;
+export { cloverntRenderer, openCloverSettings, registerSettingsPage, unregisterSettingsPage };
+export default cloverntRenderer;

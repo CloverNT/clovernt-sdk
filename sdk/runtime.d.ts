@@ -23,7 +23,10 @@ export interface MainCloverApi {
     readonly nt: NtClientApi;
     log: (scope: string) => CloverLogger;
     storage: (pluginName?: string) => PluginStorage;
-    config: <T extends Record<string, unknown> = Record<string, unknown>>(pluginName?: string, defaults?: T) => TypedPluginConfig<T>;
+    config: {
+        <T extends Record<string, unknown> = Record<string, unknown>>(defaults?: T): TypedPluginConfig<T>;
+        <T extends Record<string, unknown> = Record<string, unknown>>(pluginName: string, defaults?: T): TypedPluginConfig<T>;
+    };
     loadPlugin: (name: string) => boolean;
     unloadPlugin: (name: string) => boolean;
     reloadPlugin: (name: string) => boolean;

@@ -15,7 +15,11 @@ const Peers = {
     return { chatType: ChatType.Private, peerUid, guildId: void 0 };
   },
   group(groupId) {
-    return { chatType: ChatType.Group, peerUid: String(groupId), guildId: void 0 };
+    return {
+      chatType: ChatType.Group,
+      peerUid: String(groupId),
+      guildId: void 0
+    };
   },
   temp(peerUid, guildId) {
     return { chatType: ChatType.Temp, peerUid, guildId };
@@ -24,26 +28,37 @@ const Peers = {
 function toBigIntUin(uin) {
   return typeof uin === "bigint" ? uin : BigInt(uin);
 }
+function isSegmentArray(input) {
+  return Array.isArray(input);
+}
+function isSegmentBuilder(input) {
+  return typeof input.build === "function";
+}
 function normalizeSegments(input) {
   if (typeof input === "string") {
-    return [{ type: "text", text: input }];
+    return [
+      { type: "text", text: input }
+    ];
   }
-  if (Array.isArray(input)) {
+  if (isSegmentArray(input)) {
     return [...input];
   }
-  if (typeof input.build === "function") {
+  if (isSegmentBuilder(input)) {
     return input.build();
   }
   return [input];
 }
+function stringifyWithBigInt(value) {
+  return JSON.stringify(value, (_k, v) => typeof v === "bigint" ? v.toString() : v);
+}
 function encodeForwardNodes(nodes) {
-  return JSON.stringify(nodes.map((node) => {
-    const segs = node.segments ?? (node.content !== void 0 ? normalizeSegments(node.content) : []);
+  return stringifyWithBigInt(nodes.map((node) => {
+    const segs = node.segments ?? (node.content === void 0 ? [] : normalizeSegments(node.content));
     return {
-      senderUin: node.senderUin !== void 0 ? Number(node.senderUin) : 0,
+      senderUin: node.senderUin === void 0 ? "0" : String(node.senderUin),
       senderUid: node.senderUid ?? "",
       senderName: node.senderName ?? "",
-      timestamp: node.timestamp !== void 0 ? Number(node.timestamp) : 0,
+      timestamp: node.timestamp === void 0 ? "0" : String(node.timestamp),
       messageId: node.messageId ?? 0,
       msgId: node.msgId ?? "",
       segments: segs
@@ -55,7 +70,12 @@ const seg = {
     return { type: "text", text };
   },
   at(uin, name, uid) {
-    return { type: "at", uin: toBigIntUin(uin), name, uid };
+    return {
+      type: "at",
+      uin: toBigIntUin(uin),
+      name,
+      uid
+    };
   },
   atAll() {
     return { type: "atAll", text: "@\u5168\u4F53\u6210\u5458" };
@@ -81,7 +101,7 @@ const seg = {
     return {
       type: "reply",
       id: String(messageIdOrMsgId),
-      size: msgSeq !== void 0 ? BigInt(msgSeq) : void 0
+      size: msgSeq === void 0 ? void 0 : BigInt(msgSeq)
     };
   },
   image(file, options) {
@@ -111,7 +131,7 @@ const seg = {
   json(data) {
     return {
       type: "json",
-      text: typeof data === "string" ? data : JSON.stringify(data)
+      text: typeof data === "string" ? data : stringifyWithBigInt(data)
     };
   },
   xml(data, serviceId = 60) {
@@ -122,7 +142,12 @@ const seg = {
   },
   forward(nodesOrResId, options) {
     if (typeof nodesOrResId === "string") {
-      return { type: "forward", id: nodesOrResId, text: options?.prompt, summary: options?.summary };
+      return {
+        type: "forward",
+        id: nodesOrResId,
+        text: options?.prompt,
+        summary: options?.summary
+      };
     }
     return {
       type: "forward",
@@ -135,20 +160,36 @@ const seg = {
     };
   },
   dice(value) {
-    return { type: "dice", id: value !== void 0 ? String(value) : void 0, duration: value };
+    return {
+      type: "dice",
+      id: value === void 0 ? void 0 : String(value),
+      duration: value
+    };
   },
   rps(value) {
-    return { type: "rps", id: value !== void 0 ? String(value) : void 0, duration: value };
+    return {
+      type: "rps",
+      id: value === void 0 ? void 0 : String(value),
+      duration: value
+    };
   },
   poke(pokeType = 1, pokeId = 0, strength = 0) {
-    return { type: "poke", width: pokeType, height: pokeId, duration: strength };
+    return {
+      type: "poke",
+      width: pokeType,
+      height: pokeId,
+      duration: strength
+    };
   },
   location(lat, lon, title, address) {
     return {
       type: "location",
       name: title,
       summary: address,
-      extra: { lat: String(lat), lon: String(lon) }
+      extra: {
+        lat: String(lat),
+        lon: String(lon)
+      }
     };
   },
   music(platform, options) {

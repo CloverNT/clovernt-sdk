@@ -1,6 +1,6 @@
 {
   "name": "@clovernt/sdk",
-  "version": "0.0.0-dev.g83f2934",
+  "version": "0.0.0-dev.g41c5577",
   "description": "Type definitions and runtime proxy for CloverNT JavaScript plugins (generated from CloverCore).",
   "license": "SEE LICENSE IN LICENSE",
   "type": "module",
@@ -42,6 +42,11 @@
       "types": "./sdk/settings.d.ts",
       "import": "./sdk/settings.js",
       "default": "./sdk/settings.js"
+    },
+    "./builtins/*": {
+      "types": "./sdk/builtins/*.d.ts",
+      "import": "./sdk/builtins/*.js",
+      "default": "./sdk/builtins/*.js"
     }
   },
   "sideEffects": false,
@@ -70,7 +75,7 @@
     }
   },
   "cloverCore": {
-    "version": "0.0.0-83f2934",
-    "commit": "83f29346c1db805d03c5617155007e78d19d967c"
+    "version": "0.0.0-41c5577",
+    "commit": "41c5577ceb36b9169b19cf69ef0dbf66bb560f23"
   }
 }

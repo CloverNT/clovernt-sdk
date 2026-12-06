@@ -1,0 +1,18 @@
+import type { Credential, Encryption, O3Packet, Packet, PacketApi } from "../../clovernt.gen";
+export type { Credential, Encryption, O3Packet, Packet, PacketApi };
+export declare const packet: PacketApi;
+export declare function ready(): boolean;
+export declare function guardAvailable(): boolean;
+export declare function lockedFamilies(): number;
+export declare function packetLocked(): boolean;
+export declare function credentialLocked(): boolean;
+export declare function patchGuardState(): number;
+export declare function patchGuardActive(): boolean;
+export declare function patchGuardEnabledNext(): boolean;
+export declare function patchGuardRestartPending(): boolean;
+export declare function credential(): Credential | undefined;
+export declare function send(command: string, body: ArrayBuffer | ArrayBufferView): number | undefined;
+export declare function call(command: string, body: ArrayBuffer | ArrayBufferView, timeoutMs: number): Packet | undefined;
+export declare function receive(command: string, timeoutMs: number): Packet | undefined;
+export declare function receiveSeq(seq: number, timeoutMs: number): Packet | undefined;
+export default packet;

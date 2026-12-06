@@ -112,7 +112,7 @@ export declare class MessageBuilder {
     rps(value?: number): this;
     poke(pokeType?: number, pokeId?: number, strength?: number): this;
     location(lat: number, lon: number, title?: string, address?: string): this;
-    music(platform: "qq" | "163" | "xm" | "custom" | (string & {}), options: {
+    music(platform: "qq" | "163" | "xm" | "custom" | string & {}, options: {
         id?: string;
         url?: string;
         audio?: string;

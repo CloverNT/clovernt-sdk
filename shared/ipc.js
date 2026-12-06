@@ -19,9 +19,11 @@ const Channel = {
   BridgeSubscribe: "clovernt:bridge:subscribe",
   BridgeUnsubscribe: "clovernt:bridge:unsubscribe",
   BridgeStreamBatch: "clovernt:bridge:stream-batch",
-  // Handled by the native runtime.
+  // Handled by the native runtime / framework main.
   Log: "clovernt:log",
-  RendererEntries: "clovernt:renderer-entries"
+  PreloadEntries: "clovernt:preload-entries",
+  RendererEntries: "clovernt:renderer-entries",
+  RendererPluginUpdate: "clovernt:renderer-plugin-update"
 };
 export {
   Channel
