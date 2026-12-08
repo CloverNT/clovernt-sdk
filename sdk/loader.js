@@ -1,0 +1,1 @@
+function e(e){return/* @__PURE__ */ Error(`@clovernt/sdk: globalThis.${e} is missing; the SDK only works inside the CloverNT runtime`)}export{e as missingRuntimeBinding};

@@ -1,8 +1,8 @@
 import type { HeadersReceivedResponse, OnHeadersReceivedListenerDetails, Session } from "electron";
 import type { Bridge, HostEnvironment, NtClientApi, PacketApi, PluginConfig, PluginListing, PluginScan, PluginStorage, ReadyEvent } from "../clovernt.gen";
-import type { CloverLogger } from "../shared/log";
-import type { CloverPluginLifecycleResult, CloverPluginLoader, CloverPluginUnitDescriptor } from "../shared/public";
 import type { CloverEvents } from "./events";
+import type { CloverLogger } from "./shared/log";
+import type { CloverPluginLifecycleResult, CloverPluginLoader, CloverPluginUnitDescriptor } from "./shared/public";
 export type LoadedPlugin = PluginListing;
 export type DiscoveredPlugin = PluginScan;
 export type PluginUnitDescriptor = CloverPluginUnitDescriptor;

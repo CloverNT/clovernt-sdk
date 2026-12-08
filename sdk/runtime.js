@@ -1,18 +1,1 @@
-function runtime() {
-  const api = globalThis.clovernt;
-  if (!api) {
-    throw new Error("@clovernt/sdk: the CloverNT runtime is not available (the `clovernt` global is missing)");
-  }
-  return api;
-}
-function proxy() {
-  return new Proxy({}, {
-    get: (_target, property) => runtime()[property]
-  });
-}
-const clovernt = /* @__PURE__ */ proxy();
-const cloverntRenderer = /* @__PURE__ */ proxy();
-export {
-  clovernt,
-  cloverntRenderer
-};
+import{missingRuntimeBinding as e}from"./loader.js";function t(){let t=globalThis.clovernt;if(!t)throw e(`clovernt`);return t}function n(){return t().cloverntRenderer}const r=new Proxy({},{get:(e,n)=>Reflect.get(t(),n),set:(e,n,r)=>Reflect.set(t(),n,r),has:(e,n)=>n in t()}),i=new Proxy({},{get:(e,t)=>Reflect.get(n()??{},t)});export{r as clovernt,t as cloverntGlobal,i as cloverntRenderer,n as rendererGlobal};

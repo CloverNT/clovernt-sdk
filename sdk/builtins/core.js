@@ -1,7 +1,1 @@
-import { clovernt, cloverntRenderer } from "../runtime.js";
-var core_default = clovernt;
-export {
-  clovernt,
-  cloverntRenderer,
-  core_default as default
-};
+import{clovernt as e,cloverntRenderer as t}from"../runtime.js";var n=e;export{e as clovernt,t as cloverntRenderer,n as default};

@@ -1,81 +1,83 @@
 {
-  "name": "@clovernt/sdk",
-  "version": "0.0.0-dev.gcec2dff",
-  "description": "Type definitions and runtime proxy for CloverNT JavaScript plugins (generated from CloverCore).",
-  "license": "SEE LICENSE IN LICENSE",
-  "type": "module",
-  "main": "./sdk/index.js",
-  "module": "./sdk/index.js",
-  "types": "./sdk/index.d.ts",
-  "exports": {
-    ".": {
-      "types": "./sdk/index.d.ts",
-      "import": "./sdk/index.js",
-      "default": "./sdk/index.js"
+    "name": "@clovernt/sdk",
+    "type": "module",
+    "version": "0.0.0-1fbe74f",
+    "description": "Type declarations and runtime proxies for CloverNT JavaScript plugins.",
+    "license": "SEE LICENSE IN LICENSE",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/CloverNT/CloverCore.git",
+        "directory": "framework"
     },
-    "./nt": {
-      "types": "./sdk/nt.d.ts",
-      "import": "./sdk/nt.js",
-      "default": "./sdk/nt.js"
+    "sideEffects": [
+        "./sdk/runtime.js",
+        "./sdk/plugin.js",
+        "./sdk/builtins/*.js"
+    ],
+    "exports": {
+        ".": {
+            "types": "./sdk/index.d.ts",
+            "import": "./sdk/index.js",
+            "default": "./sdk/index.js"
+        },
+        "./builtins/*": {
+            "types": "./sdk/builtins/*.d.ts",
+            "import": "./sdk/builtins/*.js",
+            "default": "./sdk/builtins/*.js"
+        },
+        "./events": {
+            "types": "./sdk/events.d.ts",
+            "import": "./sdk/events.js",
+            "default": "./sdk/events.js"
+        },
+        "./msg": {
+            "types": "./sdk/msg.d.ts",
+            "import": "./sdk/msg.js",
+            "default": "./sdk/msg.js"
+        },
+        "./nt": {
+            "types": "./sdk/nt.d.ts",
+            "import": "./sdk/nt.js",
+            "default": "./sdk/nt.js"
+        },
+        "./plugin": {
+            "types": "./sdk/plugin.d.ts",
+            "import": "./sdk/plugin.js",
+            "default": "./sdk/plugin.js"
+        },
+        "./runtime": {
+            "types": "./sdk/runtime.d.ts",
+            "import": "./sdk/runtime.js",
+            "default": "./sdk/runtime.js"
+        },
+        "./settings": {
+            "types": "./sdk/settings.d.ts",
+            "import": "./sdk/settings.js",
+            "default": "./sdk/settings.js"
+        }
     },
-    "./msg": {
-      "types": "./sdk/msg.d.ts",
-      "import": "./sdk/msg.js",
-      "default": "./sdk/msg.js"
+    "main": "./sdk/index.js",
+    "types": "./sdk/index.d.ts",
+    "files": [
+        "LICENSE",
+        "README.md",
+        "clovernt.gen.d.ts",
+        "sdk"
+    ],
+    "cloverCore": {
+        "version": "0.0.0-1fbe74f",
+        "commit": "1fbe74f98b48e36286f95041623bc7be445771f5"
     },
-    "./events": {
-      "types": "./sdk/events.d.ts",
-      "import": "./sdk/events.js",
-      "default": "./sdk/events.js"
+    "peerDependencies": {
+        "@types/node": "*",
+        "electron": "*"
     },
-    "./plugin": {
-      "types": "./sdk/plugin.d.ts",
-      "import": "./sdk/plugin.js",
-      "default": "./sdk/plugin.js"
-    },
-    "./runtime": {
-      "types": "./sdk/runtime.d.ts",
-      "import": "./sdk/runtime.js",
-      "default": "./sdk/runtime.js"
-    },
-    "./settings": {
-      "types": "./sdk/settings.d.ts",
-      "import": "./sdk/settings.js",
-      "default": "./sdk/settings.js"
-    },
-    "./builtins/*": {
-      "types": "./sdk/builtins/*.d.ts",
-      "import": "./sdk/builtins/*.js",
-      "default": "./sdk/builtins/*.js"
+    "peerDependenciesMeta": {
+        "@types/node": {
+            "optional": true
+        },
+        "electron": {
+            "optional": true
+        }
     }
-  },
-  "sideEffects": false,
-  "files": [
-    "sdk",
-    "shared",
-    "clovernt.gen.d.ts",
-    "LICENSE",
-    "README.md"
-  ],
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/CloverNT/CloverCore.git",
-    "directory": "framework"
-  },
-  "peerDependencies": {
-    "electron": "*",
-    "@types/node": "*"
-  },
-  "peerDependenciesMeta": {
-    "electron": {
-      "optional": true
-    },
-    "@types/node": {
-      "optional": true
-    }
-  },
-  "cloverCore": {
-    "version": "0.0.0-cec2dff",
-    "commit": "cec2dff328b0df3a97aeed51fc8fded8100d1cfe"
-  }
 }

@@ -1,9 +1,9 @@
 import type { Bridge, HostEnvironment, NtClientApi, PacketApi, PluginStorage } from "../clovernt.gen";
-import type { CloverLogger } from "../shared/log";
-import type { CloverFontsApi, CloverRendererBridgeApi, CloverRuntimeApi } from "../shared/public";
-import type { CloverUiApi } from "../shared/settings";
 import type { CloverEvents } from "./events";
 import type { LoadedPlugin, LoaderConfig, TypedPluginConfig } from "./plugin";
+import type { CloverLogger } from "./shared/log";
+import type { CloverFontsApi, CloverRendererBridgeApi, CloverRuntimeApi } from "./shared/public";
+import type { CloverUiApi } from "./shared/settings";
 export interface Deasync {
     loopWhile: (predicate: () => boolean) => void;
     await: <T>(promise: PromiseLike<T>) => T;
@@ -45,5 +45,12 @@ export interface RendererCloverApi {
     on: (channel: string, listener: (...args: unknown[]) => void) => () => void;
 }
 export type CloverApi = MainCloverApi | RendererCloverApi;
+/**
+ * The runtime object installed by the framework, read on every access so a runtime installed after this copy loaded is
+ * the one plugins see.
+ */
+export declare function cloverntGlobal(): MainCloverApi;
+/** The renderer half of the runtime object, or `undefined` outside the settings renderer. */
+export declare function rendererGlobal(): RendererCloverApi | undefined;
 export declare const clovernt: MainCloverApi;
 export declare const cloverntRenderer: RendererCloverApi;

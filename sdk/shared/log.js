@@ -1,0 +1,1 @@
+const e={Debug:0,Info:1,Warning:2,Error:3,Fatal:4};function t(t,n){return{debug:r=>t(e.Debug,n,r),info:r=>t(e.Info,n,r),warn:r=>t(e.Warning,n,r),error:r=>t(e.Error,n,r),fatal:r=>t(e.Fatal,n,r)}}export{e as LogLevel,t as makeLogger};

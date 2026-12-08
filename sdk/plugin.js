@@ -1,6 +1,1 @@
-function definePlugin(plugin) {
-  return plugin;
-}
-export {
-  definePlugin
-};
+function e(e){return e}export{e as definePlugin};

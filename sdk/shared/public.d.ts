@@ -1,4 +1,4 @@
-import type { CloverPluginLifecycleResult, CloverPluginLoaderConfig, CloverPluginUnitDescriptor } from "../clovernt.gen";
+import type { CloverPluginLifecycleResult, CloverPluginLoaderConfig, CloverPluginUnitDescriptor } from "../../clovernt.gen";
 import type { WireSchema } from "./wire";
 export type { CloverPluginLifecycleResult, CloverPluginLoaderConfig, CloverPluginUnitDescriptor };
 export type CloverPluginLoader = CloverPluginLoaderConfig;
