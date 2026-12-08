@@ -1,1 +1,1 @@
-import{clovernt as e}from"./runtime.js";const t=new Proxy({},{get(t,n){let r=e.nt,i=r[n];return typeof i==`function`?i.bind(r):i}});export{t as nt};
+import{lazySubProxy as e}from"./loader.js";import{clovernt as t}from"./runtime.js";const n=e(()=>t.nt);export{n as nt};

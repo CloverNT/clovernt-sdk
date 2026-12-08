@@ -75,9 +75,14 @@ export class PluginManager {
     load(name: string): boolean;
     unload(name: string): boolean;
     reload(name: string): boolean;
+    enable(name: string): boolean;
+    disable(name: string): boolean;
+    isDisabled(name: string): boolean;
     loadWithResult(name: string): PluginActionResult;
     unloadWithResult(name: string): PluginActionResult;
     reloadWithResult(name: string): PluginActionResult;
+    enableWithResult(name: string): PluginActionResult;
+    disableWithResult(name: string): PluginActionResult;
     rescanWithResult(): PluginActionResult;
     registerLoader(id: string, config: CloverPluginLoaderConfig): boolean;
     unregisterLoader(id: string): boolean;
@@ -247,6 +252,7 @@ export interface PluginScan {
     readonly description?: string;
     readonly passive: boolean;
     readonly loaded: boolean;
+    readonly disabled: boolean;
     readonly unloadable: boolean;
     readonly builtin: boolean;
 }
@@ -1767,10 +1773,8 @@ export class NtClientApi {
     readonly richMedia: NtRichMediaApi;
     readonly group: NtGroupApi;
     readonly friend: NtFriendApi;
-    readonly friends: NtFriendApi;
     readonly file: NtFileApi;
     readonly user: NtUserApi;
-    readonly profile: NtUserApi;
     readonly onlineStatus: NtOnlineStatusApi;
     readonly recent: NtRecentApi;
     readonly avatar: NtAvatarApi;

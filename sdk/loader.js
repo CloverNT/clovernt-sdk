@@ -1,1 +1,1 @@
-function e(e){return/* @__PURE__ */ Error(`@clovernt/sdk: globalThis.${e} is missing; the SDK only works inside the CloverNT runtime`)}export{e as missingRuntimeBinding};
+function e(e){return/* @__PURE__ */ Error(`@clovernt/sdk: globalThis.${e} is missing; the SDK only works inside the CloverNT runtime`)}function t(e){return new Proxy({},{get(t,n){let r=e();if(!r)return;let i=r[n];return typeof i==`function`?i.bind(r):i}})}export{t as lazySubProxy,e as missingRuntimeBinding};

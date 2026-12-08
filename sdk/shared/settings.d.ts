@@ -1,5 +1,5 @@
-export type SettingsPageCleanup = () => void;
-export type SettingsPageRenderResult = void | HTMLElement | SettingsPageCleanup;
+import type { Cleanup, CloverToastKind, CloverUiComponents } from "./hooks";
+export type SettingsPageRenderResult = void | HTMLElement | Cleanup;
 export type SettingsPagePlacement = "panel" | "sidebar";
 export interface SettingsPageConfig {
     id: string;
@@ -17,7 +17,7 @@ export interface CloverPanelHandle {
     readonly route: string;
     back: () => void;
     navigate: (target: string) => void;
-    onChange: (listener: () => void) => () => void;
+    onChange: (listener: () => void) => Cleanup;
     dispose: () => void;
 }
 export interface CloverMountOptions {
@@ -30,12 +30,14 @@ export interface CloverHostOptions {
     about?: boolean;
 }
 export interface CloverUiApi {
-    registerSettingsPage: (config: SettingsPageConfig) => () => void;
+    registerSettingsPage: (config: SettingsPageConfig) => Cleanup;
     unregisterSettingsPage: (id: string) => boolean;
     getSettingsPages: () => ReadonlyArray<SettingsPageConfig>;
-    onSettingsPagesChange: (listener: (pages: ReadonlyArray<SettingsPageConfig>) => void) => () => void;
+    onSettingsPagesChange: (listener: (pages: ReadonlyArray<SettingsPageConfig>) => void) => Cleanup;
     isDeveloperMode: () => boolean;
     mount: (container: HTMLElement, options?: CloverMountOptions) => CloverPanelHandle;
     setHost: (host: CloverSettingsHost | null, options?: CloverHostOptions) => void;
     openSettings: (target?: string) => boolean;
+    toast: (message: string, kind?: CloverToastKind, durationMs?: number) => void;
+    readonly components: CloverUiComponents;
 }
