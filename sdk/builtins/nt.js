@@ -41,6 +41,7 @@ const setting = domainProxy("setting");
 const storage = domainProxy("storage");
 const robot = domainProxy("robot");
 const guild = domainProxy("guild");
+const vas = domainProxy("vas");
 const system = domainProxy("system");
 var nt_default = nt;
 export {
@@ -71,5 +72,6 @@ export {
   storage,
   system,
   ticket,
-  user
+  user,
+  vas
 };

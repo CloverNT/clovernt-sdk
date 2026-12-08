@@ -1,4 +1,4 @@
-import type { NtAlbumApi, NtAuthApi, NtAvatarApi, NtCollectionApi, NtEmojiApi, NtFileApi, NtFileAssistantApi, NtFlashTransferApi, NtFriendApi, NtGroupApi, NtGuildApi, NtMsgApi, NtOnlineStatusApi, NtRecentApi, NtRichMediaApi, NtRobotApi, NtSearchApi, NtSettingApi, NtStorageApi, NtSystemApi, NtTicketApi, NtUserApi } from "../../clovernt.gen";
+import type { NtAlbumApi, NtAuthApi, NtAvatarApi, NtCollectionApi, NtEmojiApi, NtFileApi, NtFileAssistantApi, NtFlashTransferApi, NtFriendApi, NtGroupApi, NtGuildApi, NtMsgApi, NtOnlineStatusApi, NtRecentApi, NtRichMediaApi, NtRobotApi, NtSearchApi, NtSettingApi, NtStorageApi, NtSystemApi, NtTicketApi, NtUserApi, NtVasApi } from "../../clovernt.gen";
 import { nt } from "../nt";
 export * from "../nt";
 export declare function isReady(): boolean;
@@ -27,5 +27,6 @@ export declare const setting: NtSettingApi;
 export declare const storage: NtStorageApi;
 export declare const robot: NtRobotApi;
 export declare const guild: NtGuildApi;
+export declare const vas: NtVasApi;
 export declare const system: NtSystemApi;
 export default nt;

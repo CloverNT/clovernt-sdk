@@ -497,6 +497,38 @@ export interface ForwardMessageItem {
     readonly segments: MessageSegment[];
 }
 /**
+ * Per-message sender VAS / dress-up snapshot (pendant, bubble, font, nameplate).
+ */
+export interface MessageVasInfo {
+    readonly avatarId: number;
+    readonly pendantId: bigint;
+    readonly pendantDiyInfoId: number;
+    readonly bubbleId: number;
+    readonly bubbleDiyTextId: number;
+    readonly subBubbleId: number;
+    readonly canConvertToText: number;
+    readonly fontId: number;
+    readonly subFontId: bigint;
+    readonly diyFontCfgUpdateTime: bigint;
+    readonly diyFontImageId: number;
+    readonly magicFontType: number;
+    readonly fontEffectId: number;
+    readonly msgVipType: number;
+    readonly msgVipLevel: number;
+    readonly msgBigClubFlag: number;
+    readonly msgBigClubLevel: number;
+    readonly grayNamePlate: number;
+    readonly namePlateType: number;
+    readonly vipStarFlag: number;
+    readonly namePlateId: number;
+    readonly carouselNamePlateIds: number[];
+    readonly extendNamePlateId: number;
+    readonly gameNamePlateId: number;
+    readonly aioBadgeShowSwitch: number;
+    readonly iceBreakTemplateId: number;
+    readonly isIceBreakMsg: number;
+}
+/**
  * Hydrated QQNT message record.
  */
 export interface MessageRecord {
@@ -524,6 +556,7 @@ export interface MessageRecord {
     readonly rawText: string;
     readonly segments: MessageSegment[];
     readonly quote?: QuotedMessage;
+    readonly vasInfo?: MessageVasInfo;
 }
 /**
  * QQ group summary and metadata.
@@ -1050,6 +1083,276 @@ export interface GuildChannelInfo {
     readonly categoryName: string;
 }
 /**
+ * Single QQ privilege badge icon item.
+ */
+export interface VasPrivilegeIconItem {
+    readonly type: number;
+    readonly level: number;
+    readonly flag: number;
+    readonly isOfficial: boolean;
+    readonly iconUrl: string;
+    readonly deluxeIconUrl: string;
+    readonly jumpUrl: string;
+}
+/**
+ * User's active and inactive privilege badge icons.
+ */
+export interface VasPrivilegeIconInfo {
+    readonly jumpUrl: string;
+    readonly openIconList: VasPrivilegeIconItem[];
+    readonly closeIconList: VasPrivilegeIconItem[];
+}
+/**
+ * Game card and game nameplate metadata on a user's VAS profile.
+ */
+export interface VasGameInfo {
+    readonly gameCardId: bigint;
+    readonly gameNameplateId: bigint;
+    readonly gameLastLoginTime: bigint;
+    readonly gameRank: number;
+    readonly gameIconShowFlag: boolean;
+}
+/**
+ * Full QQNT user VAS / dress-up profile (pendant, VIP, font, nameplate, badges).
+ */
+export interface UserVasInfo {
+    readonly uin: bigint;
+    readonly uid: string;
+    readonly vipFlag: boolean;
+    readonly yearVipFlag: boolean;
+    readonly svipFlag: boolean;
+    readonly vipLevel: number;
+    readonly bigClub: boolean;
+    readonly bigClubLevel: number;
+    readonly nameplateVipType: number;
+    readonly grayNameplateFlag: number;
+    readonly extendNameplateId: number;
+    readonly diyFontId: number;
+    readonly vipStartFlag: number;
+    readonly diyNameplateIds: number[];
+    readonly vipDataFlag: number;
+    readonly pendantId: bigint;
+    readonly pendantDiyId: number;
+    readonly faceId: number;
+    readonly vipFont: number;
+    readonly vipFontType: number;
+    readonly magicFont: number;
+    readonly fontEffect: number;
+    readonly newLoverDiamondFlag: number;
+    readonly superVipTemplateId: number;
+    readonly vipNameColorId: bigint;
+    readonly gameInfo: VasGameInfo;
+    readonly privilegeIcon: VasPrivilegeIconInfo;
+}
+/**
+ * Splendid avatar and profile card VAS state.
+ */
+export interface VasVipSplendidInfo {
+    readonly isSplendidFace: boolean;
+    readonly faceItemId: bigint;
+    readonly cardItemId: bigint;
+    readonly avatarType: number;
+    readonly nvalue: bigint;
+    readonly isGray: boolean;
+}
+/**
+ * Custom / alphabet DIY nameplate VAS configuration.
+ */
+export interface VasVipNameplateInfo {
+    readonly itemId: number;
+    readonly vipTypeId: number;
+    readonly pendantId: number;
+    readonly type: number;
+    readonly content: number[];
+    readonly fgId: number;
+}
+/**
+ * Colorful nickname VAS item state.
+ */
+export interface VasVipColourNickInfo {
+    readonly itemId: number;
+    readonly isClose: boolean;
+}
+/**
+ * Avatar addon ornament VAS state.
+ */
+export interface VasVipAddonInfo {
+    readonly itemId: number;
+    readonly isClose: boolean;
+}
+/**
+ * Numbered / Lianghao badge item.
+ */
+export interface VasVipNumberItem {
+    readonly appId: number;
+    readonly itemId: bigint;
+    readonly numberItemId: bigint;
+    readonly numberIdx: number;
+}
+/**
+ * Extended QQ VIP / qqva.vipdata dress-up details for a user.
+ */
+export interface VasVipUserData {
+    readonly uin: bigint;
+    readonly vipBitflag: bigint;
+    readonly splendid: VasVipSplendidInfo;
+    readonly nameplate: VasVipNameplateInfo;
+    readonly colourNick: VasVipColourNickInfo;
+    readonly addon: VasVipAddonInfo;
+    readonly appIconId: number;
+    readonly loveChatFrameId: number;
+    readonly loveGroupId: number;
+    readonly faceMaskId: number;
+    readonly bigBadgeId: number;
+    readonly numberItems: VasVipNumberItem[];
+}
+/**
+ * SCUpdate material query descriptor (bid + scid).
+ */
+export interface VasMaterialQueryItem {
+    bid: bigint;
+    scid: string;
+    curVersion: string | undefined;
+}
+/**
+ * Resolved official CDN URL and version metadata for an SCUpdate material.
+ */
+export interface VasMaterialUrlInfo {
+    readonly bid: bigint;
+    readonly scid: string;
+    readonly url: string;
+    readonly dstVersion: string;
+    readonly fileSize: bigint;
+    readonly code: number;
+}
+/**
+ * Local cache status and file path for an SCUpdate material.
+ */
+export interface VasMaterialLocalInfo {
+    readonly bid: bigint;
+    readonly scid: string;
+    readonly exists: boolean;
+    readonly localPath: string;
+    readonly url: string;
+}
+/**
+ * Static PNG, animated APNG archive, and layout metadata for an avatar pendant.
+ */
+export interface AvatarPendantResourceInfo {
+    readonly pendantId: bigint;
+    readonly pendantDiyId: number;
+    readonly staticUrl: string;
+    readonly dynamicZipUrl: string;
+    readonly xydataUrl: string;
+    readonly localStaticPath: string;
+    readonly localDynamicZipPath: string;
+}
+/**
+ * Chat bubble configuration JSON, static assets, and dynamic assets.
+ */
+export interface BubbleResourceInfo {
+    readonly bubbleId: number;
+    readonly configUrl: string;
+    readonly staticZipUrl: string;
+    readonly dynamicZipUrl: string;
+    readonly localConfigPath: string;
+    readonly localStaticPath: string;
+    readonly localDynamicPath: string;
+    readonly configJson: string;
+}
+/**
+ * VIP or custom alphabet nameplate archive URL and local cache path.
+ */
+export interface NameplateResourceInfo {
+    readonly nameplateId: number;
+    readonly isAlphabetDiy: boolean;
+    readonly bid: bigint;
+    readonly scid: string;
+    readonly zipUrl: string;
+    readonly localPath: string;
+}
+/**
+ * Super QQ Show / ZPlan dynamic avatar metadata.
+ */
+export interface ZplanAvatarInfo {
+    readonly uin: bigint;
+    readonly uid: string;
+    readonly rawInfoJson: string;
+}
+/**
+ * Profile card like effect SCID resource descriptor.
+ */
+export interface ProfileLikeResourceInfo {
+    readonly scid: string;
+    readonly dstVersion: string;
+    readonly url: string;
+    readonly updateRet: number;
+}
+/**
+ * Current account's local VAS bubble and font settings.
+ */
+export interface SelfVasSettings {
+    readonly bubbleId: number;
+    readonly personalizedBubbleEnabled: boolean;
+    readonly fontId: number;
+    readonly useMyFontEnabled: boolean;
+    readonly fontSize: number;
+}
+/**
+ * QQNT desktop skin / theme descriptor.
+ */
+export interface SkinThemeInfo {
+    readonly themeId: string;
+    readonly name: string;
+    readonly isDark: boolean;
+    readonly primaryColor: string;
+    readonly resourcePath: string;
+    readonly previewUrl: string;
+    readonly rawJson: string;
+}
+/**
+ * QQNT system theme package bundle.
+ */
+export interface SkinPackageInfo {
+    readonly packageId: string;
+    readonly name: string;
+    readonly previewUrl: string;
+    readonly themes: SkinThemeInfo[];
+    readonly rawJson: string;
+}
+/**
+ * VIP group capacity upgrade quota entry.
+ */
+export interface GroupUpgradeQuotaItem {
+    readonly name: string;
+    readonly desc: string;
+    readonly btnDesc: string;
+    readonly link: string;
+    readonly memberCount: number;
+    readonly toastMsg: string;
+    readonly btnEnable: boolean;
+    readonly vipIcon: string;
+}
+/**
+ * User's regular and Lianghao VIP group upgrade quotas.
+ */
+export interface GroupUpgradeQuotaInfo {
+    readonly quotas: GroupUpgradeQuotaItem[];
+    readonly lhQuotas: GroupUpgradeQuotaItem[];
+}
+/**
+ * QQ Group AIO, board, and cover dress-up skin URLs.
+ */
+export interface GroupSkinInfo {
+    readonly groupId: bigint;
+    readonly aioSkinUrl: string;
+    readonly aioSkinTimestamp: bigint;
+    readonly boardSkinUrl: string;
+    readonly boardSkinTimestamp: bigint;
+    readonly coverSkinUrl: string;
+    readonly coverSkinTimestamp: bigint;
+}
+/**
  * QQNT authentication, login, and web credentials service.
  */
 export class NtAuthApi {
@@ -1384,12 +1687,57 @@ export class NtRobotApi {
     resetConversation(robotUin: number | string): Promise<void>;
 }
 /**
- * QQNT Guild (GPro QQ Channels) profile, guild list, and channel list service.
+ * QQNT Guild (GPro QQ Channels) profile, guild list, channel list, and avatar pendant service.
  */
 export class NtGuildApi {
     getSelfProfile(): Promise<GuildSelfProfile>;
     getGuildList(forceRefresh?: boolean): Promise<GuildSummaryInfo[]>;
     getChannelList(guildId: string, forceRefresh?: boolean): Promise<GuildChannelInfo[]>;
+    getUserAvatarPendantUrl(tinyId: string): Promise<string>;
+    getBatchUserAvatarPendantUrls(tinyIds: string[]): Promise<Record<string, string>>;
+    getFullAvatarPendantUrl(avatarPendant: string): Promise<string>;
+}
+/**
+ * QQNT VAS / dress-up service (avatar pendants, bubbles, nameplates, VIP data, SCUpdate materials, themes, and group skins).
+ */
+export class NtVasApi {
+    getUserVasInfo(userUin: number | string, forceRefresh?: boolean): Promise<UserVasInfo>;
+    getUserVasInfoByUid(uid: string, forceRefresh?: boolean): Promise<UserVasInfo>;
+    getBatchUserVasInfo(userUins: (number | string)[], forceRefresh?: boolean): Promise<UserVasInfo[]>;
+    getVipUserData(userUin: number | string): Promise<VasVipUserData>;
+    getBatchVipUserData(userUins: (number | string)[]): Promise<VasVipUserData[]>;
+    getAvatarPendantResource(pendantId: number | string, download?: boolean): Promise<AvatarPendantResourceInfo>;
+    getUserAvatarPendant(userUin: number | string, forceRefresh?: boolean): Promise<AvatarPendantResourceInfo>;
+    getBubbleResource(bubbleId: number, download?: boolean): Promise<BubbleResourceInfo>;
+    getNameplateResource(nameplateId: number, isAlphabetDiy?: boolean, preferAvif?: boolean, download?: boolean): Promise<NameplateResourceInfo>;
+    queryMaterialUrls(items: VasMaterialQueryItem[]): Promise<VasMaterialUrlInfo[]>;
+    getMaterialLocalInfo(bid: number | bigint, scid: string): Promise<VasMaterialLocalInfo>;
+    downloadMaterial(bid: number | bigint, scid: string, savePath?: string, forceUpdate?: boolean): Promise<VasMaterialLocalInfo>;
+    getSelfVasSettings(): Promise<SelfVasSettings>;
+    getSelfBubbleId(): Promise<number>;
+    setSelfBubbleId(bubbleId: number): Promise<void>;
+    setPersonalizedBubbleSwitch(enable: boolean): Promise<void>;
+    setSelfFontId(fontId: number): Promise<void>;
+    setUseMyFontSwitch(enable: boolean): Promise<void>;
+    getZplanAvatarInfo(userUin: number | string): Promise<ZplanAvatarInfo>;
+    getBatchZplanAvatarInfos(userUins: (number | string)[]): Promise<ZplanAvatarInfo[]>;
+    getAiAvatarCategories(forceFetch?: boolean): Promise<string>;
+    getProfileLikeResources(scids: string[]): Promise<ProfileLikeResourceInfo[]>;
+    getCurrentTheme(): Promise<SkinThemeInfo>;
+    getThemeHistory(): Promise<SkinThemeInfo[]>;
+    getSystemThemes(): Promise<SkinThemeInfo[]>;
+    getSystemThemePackages(): Promise<SkinPackageInfo[]>;
+    getTemplateThemes(): Promise<SkinThemeInfo[]>;
+    setTheme(themeId: string): Promise<void>;
+    previewTheme(themeId: string): Promise<void>;
+    setCustomPrimaryColor(themeId: string, primaryColor: string): Promise<void>;
+    getThemeFromImage(imagePath: string): Promise<SkinThemeInfo>;
+    getRecommendAioColors(baseColor: string, count?: number): Promise<string[]>;
+    getRecommendBubbleColors(baseColor: string, count?: number): Promise<string[]>;
+    getGroupUpgradeQuotas(forceRefresh?: boolean): Promise<GroupUpgradeQuotaInfo>;
+    refreshGroupUpgradeQuotas(): Promise<void>;
+    upgradeGroup(groupId: number | string, levelType: number): Promise<void>;
+    getGroupSkinInfo(groupId: number | string): Promise<GroupSkinInfo>;
 }
 /**
  * QQNT runtime status, version, server clock, file hash, and controlled OIDB/MSF gateway.
@@ -1436,6 +1784,7 @@ export class NtClientApi {
     readonly storage: NtStorageApi;
     readonly robot: NtRobotApi;
     readonly guild: NtGuildApi;
+    readonly vas: NtVasApi;
     readonly system: NtSystemApi;
     invokeKernel(serviceName: string, methodName: string, argsJson?: string): Promise<string>;
     callWrapperService(serviceGetter: string, methodName: string, args?: unknown): unknown;
@@ -1505,6 +1854,7 @@ export interface MessageEvent {
     readonly rawText: string;
     readonly segments: MessageSegment[];
     readonly quote?: QuotedMessage;
+    readonly vasInfo?: MessageVasInfo;
     readonly selfUin: bigint;
     readonly selfUid: string;
 }
@@ -1682,6 +2032,31 @@ export interface ContactPinChangeEvent {
     readonly pinned: boolean;
     readonly timestamp: bigint;
 }
+export interface VasProfileChangedEvent {
+    readonly vasInfo: UserVasInfo;
+    readonly timestamp: bigint;
+}
+export interface VasVipDataChangedEvent {
+    readonly uin: bigint;
+    readonly timestamp: bigint;
+}
+export interface VasMaterialChangedEvent {
+    readonly bid: bigint;
+    readonly scid: string;
+    readonly timestamp: bigint;
+}
+export interface VasThemeChangedEvent {
+    readonly theme: SkinThemeInfo;
+    readonly timestamp: bigint;
+}
+export interface VasGroupQuotaChangedEvent {
+    readonly quotas: GroupUpgradeQuotaInfo;
+    readonly timestamp: bigint;
+}
+export interface GuildAvatarPendantsUpdatedEvent {
+    readonly pendantUrls: Record<string, string>;
+    readonly timestamp: bigint;
+}
 
 /**
  * Built-in event topic specifications.
@@ -1731,5 +2106,11 @@ export interface CloverBuiltinEventSpecs {
     "clovernt:contact-pin-change": { args: [contactPinChangeEvent: ContactPinChangeEvent]; cancellable: false; mutable: false };
     "clovernt:friend-request": { args: [friendRequestInfo: FriendRequestInfo]; cancellable: false; mutable: false };
     "clovernt:group-request": { args: [groupRequestInfo: GroupRequestInfo]; cancellable: false; mutable: false };
+    "clovernt:vas-profile-change": { args: [vasProfileChangedEvent: VasProfileChangedEvent]; cancellable: false; mutable: false };
+    "clovernt:vas-vip-data-change": { args: [vasVipDataChangedEvent: VasVipDataChangedEvent]; cancellable: false; mutable: false };
+    "clovernt:vas-material-push": { args: [vasMaterialChangedEvent: VasMaterialChangedEvent]; cancellable: false; mutable: false };
+    "clovernt:vas-theme-change": { args: [vasThemeChangedEvent: VasThemeChangedEvent]; cancellable: false; mutable: false };
+    "clovernt:vas-group-quota-change": { args: [vasGroupQuotaChangedEvent: VasGroupQuotaChangedEvent]; cancellable: false; mutable: false };
+    "clovernt:guild-pendant-update": { args: [guildAvatarPendantsUpdatedEvent: GuildAvatarPendantsUpdatedEvent]; cancellable: false; mutable: false };
 }
 export type CloverBuiltinEventName = keyof CloverBuiltinEventSpecs;
