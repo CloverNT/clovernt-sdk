@@ -1,7 +1,7 @@
 {
     "name": "@clovernt/sdk",
     "type": "module",
-    "version": "0.0.0-033a4f1",
+    "version": "0.0.0-339200b",
     "description": "Type declarations and runtime proxies for CloverNT JavaScript plugins.",
     "license": "SEE LICENSE IN LICENSE",
     "repository": {
@@ -45,6 +45,11 @@
             "import": "./sdk/plugin.js",
             "default": "./sdk/plugin.js"
         },
+        "./preload": {
+            "types": "./sdk/preload.d.ts",
+            "import": "./sdk/preload.js",
+            "default": "./sdk/preload.js"
+        },
         "./runtime": {
             "types": "./sdk/runtime.d.ts",
             "import": "./sdk/runtime.js",
@@ -60,8 +65,8 @@
         "sdk"
     ],
     "cloverCore": {
-        "version": "0.0.0-033a4f1",
-        "commit": "033a4f14aa436b2dbfcd586e4b48eb78364a43bc"
+        "version": "0.0.0-339200b",
+        "commit": "339200b5259110502a12cd83728d2530d229913c"
     },
     "peerDependencies": {
         "@types/node": "*",
