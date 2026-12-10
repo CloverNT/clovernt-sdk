@@ -1,1 +1,1 @@
-import{clovernt as e,cloverntRenderer as t}from"../runtime.js";var n=e;export{e as clovernt,t as cloverntRenderer,n as default};
+import{clovernt as e,cloverntPreload as t,cloverntRenderer as n}from"../runtime.js";var r=e;export{e as clovernt,t as cloverntPreload,n as cloverntRenderer,r as default};

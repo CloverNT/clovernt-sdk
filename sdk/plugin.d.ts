@@ -1,6 +1,7 @@
 import type { HeadersReceivedResponse, OnHeadersReceivedListenerDetails, Session } from "electron";
 import type { Bridge, HostEnvironment, NtClientApi, PacketApi, PluginConfig, PluginListing, PluginStorage, ReadyEvent } from "../clovernt.gen";
 import type { CloverEvents } from "./events";
+import type { PreloadCloverApi, RendererCloverApi } from "./runtime";
 import type { Cleanup, CloverIpcApi, CloverWindowsApi } from "./shared/hooks";
 import type { CloverLogger } from "./shared/log";
 export interface TypedPluginConfig<T extends Record<string, unknown> = Record<string, unknown>> extends Omit<PluginConfig, "all" | "get" | "set" | "patch"> {
@@ -51,3 +52,27 @@ export type PluginSetup = (ctx: CloverContext) => unknown | (() => unknown);
 export type PluginDefinition = PluginHooks | PluginSetup;
 export declare function definePlugin(setup: PluginSetup): PluginSetup;
 export declare function definePlugin<T extends PluginHooks>(hooks: T): T;
+export interface CloverPreloadContext extends PreloadCloverApi {
+    readonly name: string;
+    readonly logger: CloverLogger;
+}
+export interface PreloadPluginHooks {
+    onLoad: (ctx: CloverPreloadContext) => unknown;
+}
+export type PreloadPluginSetup = (ctx: CloverPreloadContext) => unknown;
+export type PreloadPluginDefinition = PreloadPluginHooks | PreloadPluginSetup;
+export declare function definePreloadPlugin(setup: PreloadPluginSetup): PreloadPluginSetup;
+export declare function definePreloadPlugin<T extends PreloadPluginHooks>(hooks: T): T;
+export interface CloverRendererContext extends RendererCloverApi {
+    readonly name: string;
+    readonly logger: CloverLogger;
+    onUnload: (fn: () => unknown) => Cleanup;
+}
+export interface RendererPluginHooks {
+    onLoad: (ctx: CloverRendererContext) => unknown;
+    onUnload?: () => unknown;
+}
+export type RendererPluginSetup = (ctx: CloverRendererContext) => unknown | (() => unknown);
+export type RendererPluginDefinition = RendererPluginHooks | RendererPluginSetup;
+export declare function defineRendererPlugin(setup: RendererPluginSetup): RendererPluginSetup;
+export declare function defineRendererPlugin<T extends RendererPluginHooks>(hooks: T): T;

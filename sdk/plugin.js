@@ -1,1 +1,1 @@
-function e(e){return e}export{e as definePlugin};
+function e(e){return e}function t(e){return e}function n(e){return e}export{e as definePlugin,t as definePreloadPlugin,n as defineRendererPlugin};

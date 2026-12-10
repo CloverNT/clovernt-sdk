@@ -6,10 +6,10 @@ export type { BaseManifest, BuiltinManifest, BuiltinManifestType, JsEntryPoints,
 export { ChatType, MessageBuilder, Peers, seg } from "./msg";
 export type { ChatTypeValue, ForwardNodeInput, PeerInput, Sendable, UinLike } from "./msg";
 export { nt } from "./nt";
-export { definePlugin } from "./plugin";
-export type { CloverContext, PluginDefinition, PluginHooks, PluginSetup, TypedPluginConfig, } from "./plugin";
-export { clovernt, cloverntRenderer } from "./runtime";
-export type { CloverApi, Deasync, MainCloverApi, RendererCloverApi } from "./runtime";
+export { definePlugin, definePreloadPlugin, defineRendererPlugin } from "./plugin";
+export type { CloverContext, CloverPreloadContext, CloverRendererContext, PluginDefinition, PluginHooks, PluginSetup, PreloadPluginDefinition, PreloadPluginHooks, PreloadPluginSetup, RendererPluginDefinition, RendererPluginHooks, RendererPluginSetup, TypedPluginConfig, } from "./plugin";
+export { clovernt, cloverntPreload, cloverntRenderer } from "./runtime";
+export type { CloverApi, Deasync, MainCloverApi, PreloadCloverApi, RendererCloverApi } from "./runtime";
 export type { Cleanup, CloverChatApi, CloverChatMessageContext, CloverDomApi, CloverDomObserveOptions, CloverIpcApi, CloverIpcCallContext, CloverIpcCallHooks, CloverIpcContext, CloverIpcOptions, CloverIpcPushContext, CloverIpcPushHandler, CloverMenuItem, CloverMenuProvider, CloverMenuScope, CloverMutableWindowOptions, CloverPageApi, CloverPageInfo, CloverSelectOption, CloverStoresApi, CloverStyleHandle, CloverStyleOptions, CloverToastKind, CloverUiButtonVariant, CloverUiComponents, CloverUiContent, CloverUiTagColor, CloverVueApi, CloverVueApp, CloverVueInstance, CloverWebpackApi, CloverWebpackModule, CloverWindowFilter, CloverWindowInfo, CloverWindowKind, CloverWindowsApi, CommandMatcher, ProtoAccessorPatch, ProtoMethodWrapper, ProtoPatch, RouteMatcher, StoreMatcher, VueComponentHooks, VueComponentMatcher, WaitOptions, WebpackExportFilter, WebpackExportPatchContext, WebpackExportPatcher, WebpackModuleFilter, WebpackTarget, } from "./shared/hooks";
 export type { CloverLogger } from "./shared/log";
 export type { CloverFolder, CloverFontChoice, CloverFontKind, CloverFontsApi, CloverFontSettings, CloverInstalledFace, CloverInstalledFont, CloverPluginActionResult, CloverPluginDependency, CloverPluginEntryKind, CloverPluginInfo, CloverPluginKind, CloverPluginLifecycleResult, CloverPluginLoaderConfig, CloverPluginUnitDescriptor, CloverRendererBridgeApi, CloverRendererPluginBridge, CloverRescanResult, CloverRuntimeApi, CloverRuntimeInfo, } from "./shared/public";
