@@ -40,6 +40,7 @@ export interface HostEnvironment {
     readonly buildId: string;
     readonly coreDir: string;
     readonly pluginsDir: string;
+    readonly configDir: string;
     readonly dataDir: string;
     readonly logsDir: string;
     readonly appDir: string;
